@@ -1,0 +1,132 @@
+# Etapy budowania eKreatora
+
+Stan na 6 grudnia 2026. Opis realny: cele, artefakty, bramki, błędy i ograniczenia.
+
+## Etap 0 — Zakres i decyzja
+
+**Cel:** produkt z panelem administratora, bez chmury i bez wieloużytkownikowego SaaS.
+
+**Decyzja:** jeden proces Node, statyczny frontend, PIN z env, dane w katalogu `data/`.
+Silnik AppForge zostaje przeniesiony do `lib/` i przemianowany na eKreator.
+
+**Odrzucone:** osobny backend w chmurze, baza użytkowników, role, rejestracja, OAuth.
+
+**Ograniczenie:** panel jest dla jednego operatora; brak MFA i resetu hasła.
+
+## Etap 1 — Sesje i PIN
+
+**Cel:** wejście do panelu bez budowania systemu kont.
+
+**Artefakty:**
+
+- `lib/auth.mjs`: PIN 6–12 cyfr, porównanie w stałym czasie, sesje w pamięci, CSRF per sesja,
+  limit 5 prób / 10 min / IP, TTL sesji.
+- `server.mjs`: cookie `HttpOnly`, `SameSite=Strict`, opcjonalny `Secure`, `Retry-After` na 429.
+- `web/login.html` + `login.js`: formularz PIN, błędy przez `role="alert"`, blokada przy 429.
+
+**Bramki:** 6 testów auth + 3 testy serwera (zły PIN, dobre cookie, 429).
+
+**Ograniczenie:** restart serwera wylogowuje; brak „remember me”.
+
+## Etap 2 — Magazyn projektów
+
+**Cel:** panel tworzy prawdziwe workspace'y silnika, nie rekordy w tabeli.
+
+**Artefakty:**
+
+- `lib/projects.mjs`: unikalny slug, `initWorkspace`, scaffold wszystkich etapów, lista,
+  szczegóły, bramki, zamknięcie, archiwizacja, statystyki, aktywność.
+- `server.mjs`: API projektów z walidacją odpowiedzi i CSRF.
+- `data/projects/<slug>`: `forge.json`, `docs`, `src`, `tests`, `.forge/ledger.jsonl`.
+
+**Bramki:** 9 testów projektów; pełny przepływ w teście serwera (utworzenie → bramki 3/3 → ZIP).
+
+**Ograniczenie:** projektów nie da się edytować z panelu; zmiany idą przez nowy projekt albo CLI.
+
+## Etap 3 — Eksport ZIP bez zależności
+
+**Cel:** operator zabiera cały projekt razem z dowodami.
+
+**Artefakty:**
+
+- `lib/zip.mjs`: ZIP store, CRC32, UTF-8, central directory, EOCD, limit 4 GB.
+- Eksport zawiera `forge.json`, `docs`, `src`, `tests`, `.forge/ledger.jsonl` i `.forge/evidence`.
+- Pomija `node_modules`, `.git`, `dist`.
+
+**Bramki:** 4 testy ZIP (CRC32, nagłówki, path traversal, obecność `.forge`).
+
+**Ograniczenie:** brak kompresji; duże projekty będą większe niż konieczne.
+
+## Etap 4 — Strona produktu
+
+**Cel:** niezalogowany operator rozumie produkt w mniej niż minutę.
+
+**Artefakty:**
+
+- `web/index.html`: hero, pętla pracy, możliwości, profile, zakres „robi / nie robi”,
+  bezpieczeństwo, CTA do panelu.
+- Wspólny `styles.css`: papier, atramentowa zieleń, miedź, asymetryczne karty, siatka blueprint.
+- Brak zewnętrznych fontów, CDN i analityki.
+
+**Bramki:** Lighthouse 100/100/100; 0 błędów konsoli; brak poziomego overflow.
+
+**Ograniczenie:** brak wersji angielskiej i ciemnego motywu.
+
+## Etap 5 — Panel administratora
+
+**Cel:** cała pętla w przeglądarce: projekt → etap → bramki → dowód → ZIP.
+
+**Artefakty:**
+
+- `web/admin.html` + `admin.js`: pulpit, lista projektów, formularz 20 pytań, szczegóły etapów,
+  uruchamianie bramek, zamykanie etapu z recenzentem, weryfikacja ledgera, archiwizacja,
+  eksport, skille, ustawienia.
+- Routing hash (`#projects`, `#project/<slug>`), `aria-current`, focus na nagłówku.
+- Wykres postępu `role="progressbar"` z nazwą, bez inline event handlerów.
+
+**Bramki:** ręczny przepływ w przeglądarce: login → projekt (7 etapów, 19 plików) →
+bramki 3/3 → etap zamknięty → 0 błędów konsoli; Lighthouse panelu 100/100/100.
+
+**Ograniczenie:** brak automatycznego E2E Playwright i axe w CI.
+
+## Etap 6 — Testy, CI i wdrożenie
+
+**Cel:** repo gotowe do publikacji i uruchomienia w kontenerze.
+
+**Artefakty:**
+
+- 34 testy `node --test`: auth, projekty, serwer, ZIP, silnik.
+- GitHub Actions: matrix Ubuntu + Windows, Node 22.
+- `Dockerfile` (non-root, health check), `docker-compose.yml` (read-only, tmpfs, wolumen),
+  `deploy/Caddyfile`, `docs/DEPLOY.md`.
+- README, SECURITY, API, ADR, DEBT.
+
+**Bramki:** `npm test` lokalnie 34/34; CI na push/PR; health check kontenera.
+
+**Ograniczenie:** CI nie uruchamia testów przeglądarkowych ani Dockera.
+
+## Co zawiodło po drodze
+
+| Objaw | Przyczyna | Naprawa |
+| --- | --- | --- |
+| `npm start` kończył się bez outputu | brak wywołania `startServer()` przy uruchomieniu pliku | guard `isMain` + obsługa błędu startu |
+| Lighthouse 95 (a11y): kontrast | `.site-nav a` nadpisywał kolor `.btn-primary`; miedź na zieleni | reguły dla `a.btn-primary` i `.security-band .eyebrow` |
+| Lighthouse 95: nazwa linku | `aria-label` brandu nie zawierał widocznego „e” | usunięty `aria-label`, mark `aria-hidden` |
+| Lighthouse 96: progressbar bez nazwy | brak `aria-label` | dodana nazwa „Postęp etapów” |
+| Duplikat profilu w nagłówku projektu | badge + `profileLabel` w tekście | badge + `profile` (id) |
+| `admin.html` dostępny bez sesji | ogólny fallback statyczny | usunięty; tylko jawne trasy i assety |
+
+## Stan obecny
+
+- Testy: **34/34**.
+- Skille: **26/26 A**.
+- Lighthouse: **100/100/100** strona i panel.
+- Przepływ UI sprawdzony na żywym serwerze.
+- Znane długi: dane jawne, sesje w pamięci, brak E2E w CI, trzy profile beta,
+  brak licencji open-source.
+
+## Czego ten dokument nie obiecuje
+
+- Nie jest gwarancją bezpieczeństwa hosta.
+- Nie zastępuje przeglądu prawnego ani DPO.
+- Nie ukrywa, że część profili jest beta.

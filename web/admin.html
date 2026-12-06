@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Panel administratora eKreatora: projekty, etapy, bramki i dowody.">
+  <meta name="theme-color" content="#1f5138">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Panel administratora — eKreator</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="admin-body">
+  <a class="skip" href="#main">Przejdź do treści</a>
+
+  <header class="admin-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">e</span>
+        <span>eKreator<br><small>panel administratora</small></span>
+      </a>
+      <div class="admin-user">
+        <span id="session-info">sprawdzam sesję…</span>
+        <button class="btn btn-ghost btn-sm" type="button" id="logout">Wyloguj</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap admin-shell" id="main">
+    <nav class="side-nav" aria-label="Sekcje panelu">
+      <button type="button" data-view="dashboard" aria-current="page">Pulpit</button>
+      <button type="button" data-view="projects">Projekty <span class="count" id="nav-projects">0</span></button>
+      <button type="button" data-view="new">Nowy projekt</button>
+      <button type="button" data-view="skills">Skille</button>
+      <button type="button" data-view="settings">Ustawienia</button>
+    </nav>
+
+    <div class="admin-main">
+      <section class="view" id="view-dashboard" aria-labelledby="dashboard-title">
+        <div class="view-head">
+          <div>
+            <h1 id="dashboard-title" tabindex="-1">Pulpit</h1>
+            <p>Stan projektów, ostatnie bramki i szybki start.</p>
+          </div>
+          <button class="btn btn-primary" type="button" data-view="new">Nowy projekt</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card"><b id="stat-projects">—</b><span>projektów</span></div>
+          <div class="stat-card"><b id="stat-stages">—</b><span>etapów zamkniętych</span></div>
+          <div class="stat-card"><b id="stat-ledger">—</b><span>wpisów w ledgerach</span></div>
+          <div class="stat-card"><b id="stat-skills">—</b><span>skilli w katalogu</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Ostatnie projekty</h2>
+            <button class="btn btn-ghost btn-sm" type="button" data-view="projects">Wszystkie projekty</button>
+          </div>
+          <div id="dashboard-projects" class="project-list"><p class="loading">Wczytuję…</p></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Ostatnia aktywność</h2>
+            <span class="hint">z ledgerów projektów</span>
+          </div>
+          <ul class="activity" id="activity"><li class="loading">Wczytuję…</li></ul>
+        </div>
+      </section>
+
+      <section class="view" id="view-projects" aria-labelledby="projects-title" hidden>
+        <div class="view-head">
+          <div>
+            <h1 id="projects-title" tabindex="-1">Projekty</h1>
+            <p>Każdy projekt ma plan, szkielet, bramki i ledger.</p>
+          </div>
+          <button class="btn btn-primary" type="button" data-view="new">Nowy projekt</button>
+        </div>
+        <div id="project-list" class="project-list"><p class="loading">Wczytuję…</p></div>
+      </section>
+
+      <section class="view" id="view-new" aria-labelledby="new-title" hidden>
+        <div class="view-head">
+          <div>
+            <h1 id="new-title" tabindex="-1">Nowy projekt</h1>
+            <p>Odpowiedz na pytania. Plan i katalog powstaną po zapisie.</p>
+          </div>
+        </div>
+
+        <div id="project-errors" class="error-summary" role="alert" hidden>
+          <h2>Popraw odpowiedzi</h2>
+          <ul id="project-error-list"></ul>
+        </div>
+
+        <form id="project-form" class="card" novalidate>
+          <div id="project-fields"><p class="loading">Wczytuję pytania…</p></div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="create-project">Utwórz projekt</button>
+            <button class="btn btn-ghost" type="button" id="reset-form">Wyczyść formularz</button>
+          </div>
+          <p class="hint">Katalog: <code id="slug-preview">data/projects/…</code>. Projekt powstanie w katalogu danych serwera.</p>
+        </form>
+      </section>
+
+      <section class="view" id="view-skills" aria-labelledby="skills-title" hidden>
+        <div class="view-head">
+          <div>
+            <h1 id="skills-title" tabindex="-1">Skille</h1>
+            <p>Katalog wyprowadzony z etapów sześciu aplikacji. To nie porada prawna.</p>
+          </div>
+          <span class="badge" id="skills-audit">—</span>
+        </div>
+        <div id="skills-grid" class="skill-grid"><p class="loading">Wczytuję…</p></div>
+      </section>
+
+      <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+        <div class="view-head">
+          <div>
+            <h1 id="settings-title" tabindex="-1">Ustawienia</h1>
+            <p>Konfiguracja jest po stronie serwera; panel pokazuje stan.</p>
+          </div>
+        </div>
+        <div class="card" id="settings-info"><p class="loading">Wczytuję…</p></div>
+        <div class="card">
+          <h2>Kopia i dane</h2>
+          <p class="muted">Projekty, ledger i artefakty leżą w katalogu danych. Zrób kopię tego katalogu, zanim przeniesiesz serwer albo zmienisz dysk. Panel nie wysyła danych do chmury.</p>
+          <p class="hint">Sesje są w pamięci: restart serwera wylogowuje operatora.</p>
+          <button class="btn btn-danger" type="button" id="logout-bottom">Wyloguj i zakończ sesję</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-project" aria-labelledby="project-title" hidden>
+        <div id="project-detail"><p class="loading">Wczytuję projekt…</p></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

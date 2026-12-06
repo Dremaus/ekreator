@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="eKreator">
+  <rect width="64" height="64" rx="16" fill="#1f5138"/>
+  <path d="M18 24h28v6H26v5h16v5H26v5h20v6H18z" fill="#f7f3e8"/>
+  <circle cx="47" cy="17" r="5" fill="#a34d12"/>
+</svg>

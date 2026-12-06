@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Logowanie do panelu administratora eKreatora.">
+  <meta name="theme-color" content="#1f5138">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Logowanie — eKreator</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Przejdź do treści</a>
+  <main class="auth-wrap" id="main">
+    <section class="auth-card" aria-labelledby="login-title">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">e</span>
+        <span>eKreator<br><small>panel administratora</small></span>
+      </a>
+      <h1 id="login-title">Zaloguj się</h1>
+      <p>Panel jest dla jednego operatora. Wpisz PIN ustawiony w <code>EKREATOR_ADMIN_PIN</code>.</p>
+
+      <div id="login-error" class="auth-error" role="alert" hidden></div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="pin">PIN administratora</label>
+          <p class="help" id="pin-help">6–12 cyfr. Po pięciu błędnych próbach logowanie jest chwilowo blokowane.</p>
+          <input
+            id="pin"
+            name="pin"
+            type="password"
+            inputmode="numeric"
+            autocomplete="current-password"
+            pattern="[0-9]{6,12}"
+            minlength="6"
+            maxlength="12"
+            aria-describedby="pin-help"
+            required
+            autofocus
+          >
+        </div>
+        <div class="auth-actions">
+          <button class="btn btn-primary" type="submit" id="login-submit">Wejdź do panelu</button>
+          <a class="btn btn-ghost" href="/">Strona główna</a>
+        </div>
+      </form>
+
+      <p class="auth-links"><a href="/">← wróć na stronę eKreatora</a></p>
+    </section>
+  </main>
+  <script type="module" src="/login.js"></script>
+</body>
+</html>

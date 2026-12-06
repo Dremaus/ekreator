@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="eKreator — lokalna kuźnia aplikacji: brief, plan etapów, szkielet z testami, bramki jakości i panel administratora.">
+  <meta name="theme-color" content="#1f5138">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>eKreator — od briefu do działającej aplikacji</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Przejdź do treści</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">e</span>
+        <span>eKreator<br><small>kuźnia aplikacji</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Nawigacja główna">
+        <a href="#jak">Jak działa</a>
+        <a href="#mozliwosci">Możliwości</a>
+        <a href="#profile">Profile</a>
+        <a href="#uczciwie">Zakres</a>
+        <a class="btn btn-primary btn-sm" href="/admin">Panel administratora</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">wersja 0.1.0 · lokalnie</span>
+          <h1>Od briefu do aplikacji. Etap po etapie.</h1>
+          <p class="lede">
+            eKreator zamienia pomysł w plan etapów, działający szkielet i dowody jakości.
+            Bez kont w chmurze, bez telemetrii i bez ukrytego <code>npm install</code>.
+            Panel administratora jest dla jednego operatora — Ciebie.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/admin">Otwórz panel</a>
+            <a class="btn btn-ghost" href="#jak">Zobacz, jak działa</a>
+          </div>
+          <ul class="proof" aria-label="Liczby silnika">
+            <li><b>20</b> pytań</li>
+            <li><b>6</b> profili</li>
+            <li><b>14</b> etapów</li>
+            <li><b>26</b> skilli</li>
+            <li><b>0</b> zależności</li>
+          </ul>
+        </div>
+
+        <div class="hero-card" aria-label="Przykładowy plan projektu">
+          <div class="card-top">
+            <strong>Plan: Aplikacja serwisowa</strong>
+            <span class="pill">Node + JSON</span>
+          </div>
+          <div class="mini-stage">
+            <span class="n">00</span>
+            <span>Fundament i zasady</span>
+            <span class="ok">3/3</span>
+          </div>
+          <div class="mini-stage">
+            <span class="n">01</span>
+            <span>Domena i walidacja</span>
+            <span class="ok">1/1</span>
+          </div>
+          <div class="mini-stage">
+            <span class="n">02</span>
+            <span>Pieniądze bez float</span>
+            <span class="wait">w toku</span>
+          </div>
+          <div class="mini-stage">
+            <span class="n">03</span>
+            <span>Powierzchnia: API</span>
+            <span class="s">czeka</span>
+          </div>
+          <div class="mini-stage">
+            <span class="n">04</span>
+            <span>Dowody i zamknięcie</span>
+            <span class="s">czeka</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="jak">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">pętla pracy</span>
+          <h2>Cztery kroki, żadnego zgadywania zakresu</h2>
+          <p>Każdy etap kończy się bramką. Bramka bez uruchomienia nie jest zielona.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span class="n">01</span>
+            <h3>Brief</h3>
+            <p>20 pytań o problem, operatora, dane, pieniądze, bezpieczeństwo i wdrożenie.</p>
+          </article>
+          <article class="step">
+            <span class="n">02</span>
+            <h3>Plan</h3>
+            <p>Etapy z zadaniami, ryzykami i bramkami. Limit etapów działa jawnie, nie po cichu.</p>
+          </article>
+          <article class="step">
+            <span class="n">03</span>
+            <h3>Szkielet</h3>
+            <p>Domena, store, API lub UI, testy i dokumenty decyzyjne — w wybranym profilu.</p>
+          </article>
+          <article class="step">
+            <span class="n">04</span>
+            <h3>Dowody</h3>
+            <p>Kod wyjścia, czas, artefakt JSON i wpis w ledgerze. Dopiero wtedy etap można zamknąć.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mozliwosci">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">silnik, nie obietnica</span>
+          <h2>Co realnie dostajesz</h2>
+          <p>Panel administracyjny jest cienki. Wartość siedzi w plannerze, szablonach i runnerze bramek.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <h3><span class="tag">01</span> Plan z bramkami</h3>
+            <p>14 etapów warunkowych od pieniędzy i CSV po telemetrię i model lokalny. Etap kodu bez testu behawioralnego jest błędem planu.</p>
+          </article>
+          <article class="feature">
+            <h3><span class="tag">02</span> Szkielet z testami</h3>
+            <p>Atomowy zapis JSON, kwoty w groszach bez float, CSV odporny na formuły, kolejka idempotentna, maskowanie PII.</p>
+          </article>
+          <article class="feature">
+            <h3><span class="tag">03</span> Dowody w ledgerze</h3>
+            <p>Append-only JSONL z łańcuchem SHA-256. To ciągłość zapisu, nie podpis. Powtarzalność sprawdza <code>verify</code>.</p>
+          </article>
+          <article class="feature">
+            <h3><span class="tag">04</span> Eksport ZIP</h3>
+            <p>Cały projekt: kod, testy, dokumenty, ledger i artefakty bramek. Bez chmury i bez formatu zamkniętego.</p>
+          </article>
+          <article class="feature">
+            <h3><span class="tag">05</span> Jeden operator</h3>
+            <p>PIN, sesja HttpOnly, CSRF i limit prób logowania. Panel nie udaje multi-tenant SaaS.</p>
+          </article>
+          <article class="feature">
+            <h3><span class="tag">06</span> Uczciwe beta</h3>
+            <p>Profile Python, Fleet Tech i edge-llm są oznaczone beta. Nie udają pełnych produktów.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="profile">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">profile</span>
+          <h2>Sześć punktów startu</h2>
+          <p>Dwa pełne, jeden prosty, trzy beta. Dobór profilu to decyzja architektoniczna, nie kosmetyka.</p>
+        </div>
+        <div class="profile-list">
+          <div class="profile">
+            <div><div class="name">Usługa Node + JSON</div><div class="stack">Node 20+, node:test, atomowy zapis</div></div>
+            <span class="state state-stable">stabilny</span>
+          </div>
+          <div class="profile">
+            <div><div class="name">PWA React + Vite</div><div class="stack">React 19, TypeScript, service worker</div></div>
+            <span class="state state-stable">stabilny</span>
+          </div>
+          <div class="profile">
+            <div><div class="name">Strona statyczna</div><div class="stack">HTML, CSS, JavaScript bez zależności</div></div>
+            <span class="state state-stable">prosty</span>
+          </div>
+          <div class="profile">
+            <div><div class="name">Desktop Python</div><div class="stack">Python 3.13, SQLite, migracje</div></div>
+            <span class="state state-beta">beta</span>
+          </div>
+          <div class="profile">
+            <div><div class="name">Fleet Tech / telemetria</div><div class="stack">adaptery read-only, jednostki, świeżość</div></div>
+            <span class="state state-beta">beta</span>
+          </div>
+          <div class="profile">
+            <div><div class="name">Edge LLM</div><div class="stack">manifest modelu, budżet kontekstu</div></div>
+            <span class="state state-beta">beta</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="uczciwie">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">zakres</span>
+          <h2>Co eKreator robi, a czego nie</h2>
+          <p>Narzędzie ma być użyteczne, nie wszechstronne na papierze.</p>
+        </div>
+        <div class="split">
+          <div class="panel">
+            <h3>Robi</h3>
+            <ul class="checklist">
+              <li>Waliduje brief i buduje spójny plan etapów.</li>
+              <li>Generuje szkielet, testy i dokumenty decyzyjne.</li>
+              <li>Uruchamia bramki i zapisuje dowody.</li>
+              <li>Eksportuje projekt do ZIP.</li>
+              <li>Pilnuje, żeby etap manualny miał recenzenta.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Nie robi</h3>
+            <ul class="checklist no">
+              <li>Nie jest platformą SaaS z kontami i multi-tenantem.</li>
+              <li>Nie uruchamia <code>npm install</code> za operatora.</li>
+              <li>Nie gwarantuje sukcesu produktu.</li>
+              <li>Nie zastępuje prawnika, księgowego ani DPO.</li>
+              <li>Nie podpisuje artefaktów kwalifikowanie.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="security-band" id="bezpieczenstwo">
+      <div class="wrap">
+        <span class="eyebrow">bezpieczeństwo</span>
+        <h2>Panel dla jednej osoby, nie dla tłumu</h2>
+        <p>Brak rejestracji, brak ról, brak chmury. Dane zostają na dysku, na którym uruchomiono serwer.</p>
+        <div class="security-grid">
+          <div class="security-item">
+            <h3>PIN + sesja</h3>
+            <p>PIN z env, sesja w pamięci, cookie HttpOnly i SameSite. Restart unieważnia sesje.</p>
+          </div>
+          <div class="security-item">
+            <h3>CSRF i CSP</h3>
+            <p>Mutacje wymagają tokenu sesji. CSP bez <code>unsafe-inline</code>, <code>frame-ancestors 'none'</code>.</p>
+          </div>
+          <div class="security-item">
+            <h3>Granica katalogu</h3>
+            <p>Ścieżki projektów są ograniczone do katalogu danych. <code>..</code> i ścieżki absolutne są odrzucane.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap">
+        <div class="cta-box">
+          <div>
+            <h2>Zacznij od jednego briefu</h2>
+            <p>Panel poprowadzi Cię przez pytania, a potem pokaże plan i bramki.</p>
+          </div>
+          <a class="btn btn-secondary" href="/admin">Wejdź do panelu</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>eKreator 0.1.0 · silnik lokalny, Node 20+ · dane pozostają na Twoim dysku. To narzędzie deweloperskie, nie usługa chmurowa.</p>
+      <p><a href="https://github.com/Dremaus/ekreator">github.com/Dremaus/ekreator</a></p>
+    </div>
+  </footer>
+</body>
+</html>

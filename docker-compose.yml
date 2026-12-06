@@ -1,0 +1,21 @@
+services:
+  ekreator:
+    build: .
+    container_name: ekreator
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:7318:7318"
+    environment:
+      EKREATOR_ADMIN_PIN: ${EKREATOR_ADMIN_PIN:?Ustaw EKREATOR_ADMIN_PIN przed startem}
+      EKREATOR_DATA: /data
+      EKREATOR_SECURE_COOKIE: "true"
+      EKREATOR_TRUST_PROXY: "true"
+      EKREATOR_SESSION_HOURS: "12"
+    volumes:
+      - ekreator-data:/data
+
+volumes:
+  ekreator-data:

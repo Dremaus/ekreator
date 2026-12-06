@@ -1,0 +1,42 @@
+# QA — 6 grudnia 2026
+
+## Testy automatyczne
+
+```text
+npm test
+tests 34
+pass 34
+fail 0
+```
+
+Zakres: auth (6), projekty (9), serwer (9), ZIP (4), silnik (6).
+
+## Przeglądarka
+
+| Krok | Wynik |
+| --- | --- |
+| Strona `/` | 200, brak błędów konsoli, brak overflow |
+| Lighthouse strona | accessibility 100, best practices 100, SEO 100 |
+| `/admin` bez sesji | 302 → `/login` |
+| Logowanie PIN | 200, cookie, przejście do `/admin` |
+| Pulpit | 0 projektów, liczniki poprawne |
+| Nowy projekt (UI) | 7 etapów, 19 plików, toast sukcesu |
+| Bramki etapu 0 | 3 pass, 0 fail, dowód `.forge/evidence/*-foundation.json` |
+| Zamknięcie etapu 0 | status `completed`, postęp 1/7 |
+| Lighthouse panel | accessibility 100, best practices 100, SEO 100 |
+
+## Bezpieczeństwo — sprawdzone ręcznie
+
+- `POST /api/projects` bez `x-csrf-token` → 403.
+- `POST /api/login` z obcym `Origin` → 403.
+- `/api/projects` bez cookie → 401.
+- `/admin.html` bezpośrednio → 404 (tylko trasa `/admin` z sesją).
+- Cookie: `HttpOnly`, `SameSite=Strict`.
+- CSP bez `unsafe-inline` i `unsafe-eval`.
+
+## Czego nie sprawdzono
+
+- 360 px i czytnik ekranu (NVDA/VoiceOver).
+- Kontener Docker w tej sesji (konfiguracja przygotowana, nie uruchamiana).
+- CI na GitHubie (workflow dodany, pierwszy run po pushu).
+- Długotrwałej pracy z wieloma projektami i dużym ZIP-em.
