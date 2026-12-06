@@ -10,9 +10,22 @@ Strona produktu i panel działają z jednego procesu Node. Dane zostają na dysk
 
 Wymagania: **Node 20+** (testowane na Node 24). Zero `npm install`.
 
+Najprościej na Windows:
+
+```powershell
+cd C:\Users\witek\ekreator
+.\start.cmd
+```
+
+`start.cmd` wygeneruje PIN, utworzy projekt demo `panel-demo` (jeśli go nie ma) i uruchomi serwer.
+PIN wypisze w konsoli.
+
+Ręcznie:
+
 ```powershell
 $env:EKREATOR_ADMIN_PIN="246810"   # 6–12 cyfr, zmień na własny
 npm start
+npm run demo                        # opcjonalnie: projekt panel-demo
 # http://127.0.0.1:7318
 ```
 
@@ -23,7 +36,8 @@ Wejścia:
 
 - `/` — strona produktu,
 - `/login` — logowanie PIN,
-- `/admin` — panel administratora (wymaga sesji).
+- `/admin` — panel administratora (wymaga sesji),
+- `/admin#project/panel-demo` — deep link do projektu; po logowaniu wraca do tego projektu.
 
 ## Co jest w panelu
 
@@ -115,6 +129,9 @@ web/
   login.html/.js      logowanie PIN
   admin.html/.js      panel administratora
   styles.css          wspólny design system
+scripts/
+  seed-demo.mjs       projekt demo panel-demo
+start.cmd             launcher Windows: PIN + seed + start
 tests/                34 testy
 docs/                 decyzje, etapy, API, wdrożenie, długi
 ```

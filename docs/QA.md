@@ -22,7 +22,8 @@ Run `47621788155`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
 | --- | --- |
 | Strona `/` | 200, brak błędów konsoli, brak overflow |
 | Lighthouse strona | accessibility 100, best practices 100, SEO 100 |
-| `/admin` bez sesji | 302 → `/login` |
+| `/admin` bez sesji | 302 → `/login` z zachowanym `#project/...` |
+| Deep link `#project/panel-demo` | po logowaniu wraca do projektu, 9 etapów |
 | Logowanie PIN | 200, cookie, przejście do `/admin` |
 | Pulpit | 0 projektów, liczniki poprawne |
 | Nowy projekt (UI) | 7 etapów, 19 plików, toast sukcesu |

@@ -490,7 +490,11 @@ async function openProject(slug, options = {}) {
     if (options.updateHash !== false) history.replaceState(null, '', `#project/${slug}`);
     renderProject(data.project);
   } catch (error) {
-    toast(error.message, 'error');
+    const missing = error.status === 400 && /Nie ma projektu/i.test(error.message);
+    toast(
+      missing ? `Nie ma projektu „${slug}”. Wybierz projekt z listy albo uruchom seed demo.` : error.message,
+      'error',
+    );
     showView('projects');
   } finally {
     state.loadingProject = false;

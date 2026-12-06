@@ -5,6 +5,13 @@ const pin = document.querySelector('#pin');
 const submit = document.querySelector('#login-submit');
 const errorBox = document.querySelector('#login-error');
 
+function nextUrl() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (next && next.startsWith('/')) return next;
+  if (window.location.hash) return `/admin${window.location.hash}`;
+  return '/admin';
+}
+
 function showError(message) {
   errorBox.textContent = message;
   errorBox.hidden = false;
@@ -24,7 +31,7 @@ async function checkSession() {
     const response = await fetch('/api/session', { headers: { accept: 'application/json' } });
     if (!response.ok) return;
     const session = await response.json();
-    if (session.authenticated) window.location.replace('/admin');
+    if (session.authenticated) window.location.replace(nextUrl());
   } catch {
     // brak sieci lokalnego serwera — formularz pokaże błąd przy próbie logowania
   }
@@ -48,7 +55,7 @@ form.addEventListener('submit', async (event) => {
     });
     const data = await response.json().catch(() => ({}));
     if (response.ok) {
-      window.location.replace('/admin');
+      window.location.replace(nextUrl());
       return;
     }
     if (response.status === 429) {

@@ -115,6 +115,7 @@ bramki 3/3 → etap zamknięty → 0 błędów konsoli; Lighthouse panelu 100/10
 | Lighthouse 96: progressbar bez nazwy | brak `aria-label` | dodana nazwa „Postęp etapów” |
 | Duplikat profilu w nagłówku projektu | badge + `profileLabel` w tekście | badge + `profile` (id) |
 | `admin.html` dostępny bez sesji | ogólny fallback statyczny | usunięty; tylko jawne trasy i assety |
+| Deep link `#project/...` gubił projekt po logowaniu | login zawsze wracał do `/admin` | `nextUrl()` przenosi hash; redirect serwera zachowuje fragment |
 
 ## Stan obecny
 
