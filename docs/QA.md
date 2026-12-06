@@ -11,6 +11,11 @@ fail 0
 
 Zakres: auth (6), projekty (9), serwer (9), ZIP (4), silnik (6).
 
+## CI
+
+Run `47621788155`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
+`actions/checkout@v7`, `actions/setup-node@v7`). Workflow: `.github/workflows/ci.yml`.
+
 ## Przeglądarka
 
 | Krok | Wynik |
