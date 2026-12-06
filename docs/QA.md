@@ -14,7 +14,7 @@ AI (8), Skill-Master (7).
 
 ## CI
 
-Run `47645924709`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
+Run `47651241051`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
 `actions/checkout@v7`, `actions/setup-node@v7`). Workflow: `.github/workflows/ci.yml`.
 
 ## Przeglądarka
