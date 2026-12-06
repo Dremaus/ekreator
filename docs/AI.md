@@ -11,7 +11,7 @@ budżet, fallback tylko przy braku modelu i traktowanie treści zewnętrznej jak
 | Rola | Model | Rola w eKreatorze | Uwagi z testu |
 | --- | --- | --- | --- |
 | `router` | `nvidia/nemotron-3.5-bolt-e4b` | klasyfikacja, gdy brak rodzaju | mały **celowo** — router ma być tani |
-| `main` | `nvidia/nemotron-3-ultra-550b-a55b` | treść landingu | ~13–17 s, poprawny JSON, najlepsza jakość |
+| `main` | `nvidia/nemotron-3-ultra-550b-a55b` | treść landingu | ~13–20 s, poprawny JSON, najlepsza jakość |
 | `alt` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | szybki zapas jakościowy | ~7 s, poprawny JSON |
 | `code` | `bigcode/starcoder2-15b` | zarezerwowane na kod | nieużywane w v1 |
 | `long` | `nvidia/nemotron-3-ultra-550b-a55b` | długi brief | ten sam model, inny budżet |

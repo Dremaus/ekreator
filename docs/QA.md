@@ -14,7 +14,7 @@ AI (10), Skill-Master (7).
 
 ## CI
 
-Run `47653152129`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
+Run `47653224977`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
 `actions/checkout@v7`, `actions/setup-node@v7`). Workflow: `.github/workflows/ci.yml`.
 
 ## Przeglądarka
@@ -29,7 +29,7 @@ Run `47653152129`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
 | Pulpit | 0 projektów, liczniki poprawne |
 | Nowy projekt (UI) | 7 etapów, 19 plików, toast sukcesu |
 | Prosty brief (3 pola) | projekt `static-web`, 4 etapy, 16 plików, 4/4 zamknięte |
-| AI + Skill-Master | Ultra 550B 12,6 s, 3 skille (`brand-voice`, `seo`, `article-writing`), bramki 3/3 |
+| AI + Skill-Master | Ultra 550B 12–20 s, 3 skille (`brand-voice`, `seo`, `article-writing`), bramki 3/3 |
 | Bramki etapu 0 | 3 pass, 0 fail, dowód `.forge/evidence/*-foundation.json` |
 | Zamknięcie etapu 0 | status `completed`, postęp 1/7 |
 | Lighthouse panel | accessibility 100, best practices 100, SEO 100 |

@@ -229,4 +229,4 @@ Pełna lista: [`docs/DEBT.md`](docs/DEBT.md).
 - Testy **59/59**.
 - Skille **26/26 A** + 2 016 z Skill-Master (opcjonalnie).
 - Lighthouse **100/100/100** (strona i panel).
-- Ostatni sprawdzony przepływ: 3 pola → AI (Ultra, ~13 s) → landing → bramki 3/3 → ZIP.
+- Ostatni sprawdzony przepływ: 3 pola → AI (Ultra, ~13–20 s) → landing → bramki 3/3 → ZIP.

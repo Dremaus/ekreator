@@ -157,7 +157,7 @@ Lighthouse panelu nadal 100/100/100.
   Odrzucone po pomiarach: Gemma (404), Mistral Large (168 s), GLM (294 s), Kimi (503).
 
 **Bramki:** 10 testów AI, 7 testów Skill-Master, 1 test treści AI w landingu; live test:
-AI (Ultra 550B) wygenerowało landing w 12,6 s z `brand-voice`, `seo`, `article-writing`, bramki 3/3.
+AI (Ultra 550B) wygenerowało landing w 12–20 s z `brand-voice`, `seo`, `article-writing`, bramki 3/3.
 
 **Ograniczenie:** AI dotyczy tylko treści landingu. Nie generuje kodu ani nie czyta repozytoriów.
 
