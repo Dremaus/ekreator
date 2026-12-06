@@ -95,13 +95,13 @@ bramki 3/3 → etap zamknięty → 0 błędów konsoli; Lighthouse panelu 100/10
 
 **Artefakty:**
 
-- 39 testów `node --test`: auth, projekty, serwer, ZIP, silnik, prosty brief.
+- 40 testów `node --test`: auth, projekty, serwer, ZIP, silnik, prosty brief.
 - GitHub Actions: matrix Ubuntu + Windows, Node 22.
 - `Dockerfile` (non-root, health check), `docker-compose.yml` (read-only, tmpfs, wolumen),
   `deploy/Caddyfile`, `docs/DEPLOY.md`.
 - README, SECURITY, API, ADR, DEBT.
 
-**Bramki:** `npm test` lokalnie 39/39; CI na push/PR; health check kontenera.
+**Bramki:** `npm test` lokalnie 40/40; CI na push/PR; health check kontenera.
 
 **Ograniczenie:** CI nie uruchamia testów przeglądarkowych ani Dockera.
 
@@ -115,6 +115,7 @@ bramki 3/3 → etap zamknięty → 0 błędów konsoli; Lighthouse panelu 100/10
 - `lib/simple.mjs`: mapowanie `strona → static-web`, `usluga → node-service`,
   `pwa → pwa-react`; bez pieniędzy, dokumentów i przeglądu manualnego.
 - Po utworzeniu serwer od razu uruchamia bramki etapu 0 i zamyka go, jeśli są zielone.
+- **Landing static-web**: hero, „O projekcie”, „Zakres”, kontakt, stopka; bez formularza CRUD.
 - Projekt pokazuje „Projekt gotowy”, ZIP i rozwijane **szczegóły techniczne**.
 - Pełny brief (20 pytań), etapy, bramki, ledger, skille i ustawienia są pod „Zaawansowane”.
 - Nawigacja: Pulpit, Nowy projekt, Projekty + zwijane Zaawansowane.
@@ -136,10 +137,12 @@ Lighthouse panelu nadal 100/100/100.
 | `admin.html` dostępny bez sesji | ogólny fallback statyczny | usunięty; tylko jawne trasy i assety |
 | Deep link `#project/...` gubił projekt po logowaniu | login zawsze wracał do `/admin` | `nextUrl()` przenosi hash; redirect serwera zachowuje fragment |
 | Panel „zbyt skomplikowany” | 20 pytań i etapy na pierwszym planie | prosty tryb 3 pól; reszta pod „Zaawansowane” |
+| Strona statyczna była formularzem „Nowy wpis” | szablon static-web był generycznym CRUD-em | landing z hero, sekcjami i kontaktem; test zabrania `<form>` |
+| Bramka składni psuła się dla ścieżki względnej | `node --check` dostawał ścieżkę względną do `cwd` | `runGates` rozwiązuje root do absolutnego; `ProjectStore` też |
 
 ## Stan obecny
 
-- Testy: **39/39**.
+- Testy: **40/40**.
 - Skille: **26/26 A**.
 - Lighthouse: **100/100/100** strona i panel.
 - Przepływ UI sprawdzony na żywym serwerze: 3 pola → projekt → bramki → ZIP.

@@ -4,7 +4,7 @@
 
 ```text
 npm test
-tests 39
+tests 40
 pass 39
 fail 0
 ```

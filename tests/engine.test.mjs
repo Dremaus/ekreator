@@ -69,6 +69,16 @@ test('ledger wykrywa edycję wpisu', () => {
   assert.equal(verifyLedger(file).ok, false);
 });
 
+test('static-web generuje landing z sekcjami, nie formularz CRUD', () => {
+  const { answers, plan } = planFor({ profile: 'static-web' });
+  const files = baseFiles(answers, plan);
+  assert.match(files['index.html'], /id="o-projekcie"/);
+  assert.match(files['index.html'], /id="zakres"/);
+  assert.doesNotMatch(files['index.html'], /<form/i);
+  assert.doesNotMatch(files['index.html'], /Nowy wpis/);
+  assert.equal(files['src/store.mjs'], undefined);
+});
+
 test('katalog skilli przechodzi audyt A', () => {
   assert.ok(SKILLS.length >= 20);
   const audit = auditSkills(SKILLS);

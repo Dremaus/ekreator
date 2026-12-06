@@ -104,7 +104,7 @@ w shellu, Dockerze albo systemd.
 
 ```bash
 npm test
-# 39/39 pass
+# 40/40 pass
 ```
 
 - 4 testy prostego briefu (mapowanie 3 rodzajów, walidacja, plan),
@@ -112,7 +112,7 @@ npm test
 - 9 testów projektów (tworzenie, bramki, zamknięcie, recenzent, ZIP, archiwum),
 - 10 testów serwera (CSP, 401/302, CSRF, pełny przepływ, prosty brief, rate limit),
 - 4 testy ZIP (CRC32, EOCD, path traversal, `.forge`),
-- 6 testów silnika (plany 6 profili, szablony, writer, ledger, skille).
+- 7 testów silnika (plany 6 profili, landing static-web, szablony, writer, ledger, skille).
 
 QA w przeglądarce: logowanie PIN, utworzenie projektu (7 etapów, 19 plików), bramki etapu 0
 (**3/3 pass**), zamknięcie etapu, 0 błędów konsoli. Lighthouse: **100/100/100**
@@ -199,7 +199,7 @@ Pełna lista: [`docs/DEBT.md`](docs/DEBT.md).
 ## Status
 
 - Wersja **0.1.0**, format workspace **v1**.
-- Testy **39/39**.
+- Testy **40/40**.
 - Skille **26/26 A**.
 - Lighthouse **100/100/100** (strona i panel).
 - Ostatni sprawdzony przepływ: 3 pola → projekt → bramki startowe → ZIP.
