@@ -14,7 +14,7 @@ AI (10), Skill-Master (7), research (4), uploady (5), jakość (4).
 
 ## CI
 
-Run `47658836317`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
+Run `47663043904`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
 `actions/checkout@v7`, `actions/setup-node@v7`). Workflow: `.github/workflows/ci.yml`.
 
 ## Przeglądarka
