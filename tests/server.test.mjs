@@ -173,6 +173,31 @@ test('admin z sesją dostaje panel, a ustawienia nie są publiczne', async (t) =
   assert.equal(anonymous.status, 401);
 });
 
+test('prosty brief: 3 pola tworzą projekt i zielone bramki', async (t) => {
+  const { base } = await start(t);
+  const { cookie, data } = await login(base);
+  const response = await fetch(`${base}/api/projects/simple`, {
+    method: 'POST',
+    headers: headers(cookie, data.csrf, true),
+    body: JSON.stringify({
+      name: 'Prosty Demo',
+      problem: 'Prowadzi liste zlecen bez arkusza i bez chmury',
+      kind: 'strona',
+    }),
+  });
+  assert.equal(response.status, 201);
+  const body = await response.json();
+  assert.equal(body.profile, 'static-web');
+  assert.equal(body.gate.failed, 0);
+  assert.ok(body.written > 10);
+
+  const detail = await fetch(`${base}/api/projects/${body.slug}`, { headers: { cookie } });
+  const project = (await detail.json()).project;
+  assert.equal(project.profile, 'static-web');
+  assert.equal(project.status.done, 1);
+  assert.ok(project.stages.length >= 4);
+});
+
 test('pięć błędnych PIN-ów blokuje kolejne próby (429)', async (t) => {
   const { base } = await start(t);
   for (let index = 0; index < 5; index += 1) await login(base, '000000');

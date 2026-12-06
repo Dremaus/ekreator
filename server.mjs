@@ -9,6 +9,7 @@ import { randomInt } from 'node:crypto';
 import { createAuth } from './lib/auth.mjs';
 import { ProjectStore, isValidSlug } from './lib/projects.mjs';
 import { validateAnswers, QUESTIONS, PROFILES } from './lib/interview.mjs';
+import { simpleAnswers } from './lib/simple.mjs';
 import { SKILLS } from './lib/skill-catalog.mjs';
 import { auditSkills } from './lib/skills.mjs';
 import { WORKSPACE_VERSION, APP_VERSION } from './lib/version.mjs';
@@ -329,6 +330,34 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
             stages: created.plan.summary.stageCount,
             gates: created.plan.summary.gateCount,
             written: created.written,
+          });
+        }
+
+        if (req.method === 'POST' && url.pathname === '/api/projects/simple') {
+          if (!auth.csrfValid(token, req.headers['x-csrf-token'])) {
+            return sendJson(res, 403, { error: { code: 'csrf', message: 'Brak lub niepoprawny token CSRF.' } });
+          }
+          if (!sameOrigin(req)) return sendJson(res, 403, { error: { code: 'origin', message: 'Niedozwolone źródło żądania.' } });
+          const body = await readJson(req);
+          const validation = simpleAnswers(body);
+          if (!validation.ok) {
+            return sendJson(res, 422, {
+              error: { code: 'invalid_answers', message: 'Popraw nazwę i opis projektu.', errors: validation.errors },
+            });
+          }
+          const created = store.create(validation.answers);
+          const gate = await store.gate(created.slug, 0);
+          if (gate.summary.ok) store.done(created.slug, 0, { note: 'start z prostego briefu' });
+          return sendJson(res, 201, {
+            ok: true,
+            slug: created.slug,
+            name: created.plan.name,
+            kind: validation.kind,
+            profile: validation.profile,
+            stages: created.plan.summary.stageCount,
+            gates: created.plan.summary.gateCount,
+            written: created.written,
+            gate: gate.summary,
           });
         }
 

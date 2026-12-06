@@ -4,12 +4,12 @@
 
 ```text
 npm test
-tests 34
-pass 34
+tests 39
+pass 39
 fail 0
 ```
 
-Zakres: auth (6), projekty (9), serwer (9), ZIP (4), silnik (6).
+Zakres: auth (6), projekty (9), serwer (10), ZIP (4), silnik (6), prosty brief (4).
 
 ## CI
 
@@ -27,6 +27,7 @@ Run `47621788155`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
 | Logowanie PIN | 200, cookie, przejście do `/admin` |
 | Pulpit | 0 projektów, liczniki poprawne |
 | Nowy projekt (UI) | 7 etapów, 19 plików, toast sukcesu |
+| Prosty brief (3 pola) | projekt `static-web`, 4 etapy, 16 plików, 4/4 zamknięte |
 | Bramki etapu 0 | 3 pass, 0 fail, dowód `.forge/evidence/*-foundation.json` |
 | Zamknięcie etapu 0 | status `completed`, postęp 1/7 |
 | Lighthouse panel | accessibility 100, best practices 100, SEO 100 |

@@ -29,10 +29,14 @@
   <main class="wrap admin-shell" id="main">
     <nav class="side-nav" aria-label="Sekcje panelu">
       <button type="button" data-view="dashboard" aria-current="page">Pulpit</button>
-      <button type="button" data-view="projects">Projekty <span class="count" id="nav-projects">0</span></button>
       <button type="button" data-view="new">Nowy projekt</button>
-      <button type="button" data-view="skills">Skille</button>
-      <button type="button" data-view="settings">Ustawienia</button>
+      <button type="button" data-view="projects">Projekty <span class="count" id="nav-projects">0</span></button>
+      <details class="side-advanced">
+        <summary>Zaawansowane</summary>
+        <button type="button" data-view="activity">Dziennik</button>
+        <button type="button" data-view="skills">Skille</button>
+        <button type="button" data-view="settings">Ustawienia</button>
+      </details>
     </nav>
 
     <div class="admin-main">
@@ -45,11 +49,9 @@
           <button class="btn btn-primary" type="button" data-view="new">Nowy projekt</button>
         </div>
 
-        <div class="stat-grid">
+        <div class="stat-grid stat-grid-2">
           <div class="stat-card"><b id="stat-projects">—</b><span>projektów</span></div>
           <div class="stat-card"><b id="stat-stages">—</b><span>etapów zamkniętych</span></div>
-          <div class="stat-card"><b id="stat-ledger">—</b><span>wpisów w ledgerach</span></div>
-          <div class="stat-card"><b id="stat-skills">—</b><span>skilli w katalogu</span></div>
         </div>
 
         <div class="card">
@@ -59,12 +61,16 @@
           </div>
           <div id="dashboard-projects" class="project-list"><p class="loading">Wczytuję…</p></div>
         </div>
+      </section>
 
-        <div class="card">
-          <div class="card-head">
-            <h2>Ostatnia aktywność</h2>
-            <span class="hint">z ledgerów projektów</span>
+      <section class="view" id="view-activity" aria-labelledby="activity-title" hidden>
+        <div class="view-head">
+          <div>
+            <h1 id="activity-title" tabindex="-1">Dziennik</h1>
+            <p>Zdarzenia z ledgerów projektów. Widok techniczny.</p>
           </div>
+        </div>
+        <div class="card">
           <ul class="activity" id="activity"><li class="loading">Wczytuję…</li></ul>
         </div>
       </section>
@@ -84,23 +90,62 @@
         <div class="view-head">
           <div>
             <h1 id="new-title" tabindex="-1">Nowy projekt</h1>
-            <p>Odpowiedz na pytania. Plan i katalog powstaną po zapisie.</p>
+            <p>Trzy pola. Reszta jest domyślna, a pełny brief schowany niżej.</p>
           </div>
         </div>
 
-        <div id="project-errors" class="error-summary" role="alert" hidden>
-          <h2>Popraw odpowiedzi</h2>
-          <ul id="project-error-list"></ul>
-        </div>
+        <form id="simple-form" class="card simple-form" novalidate>
+          <h2>Co budujemy?</h2>
+          <div id="simple-errors" class="error-summary" role="alert" tabindex="-1" hidden>
+            <h2>Popraw projekt</h2>
+            <ul id="simple-error-list"></ul>
+          </div>
 
-        <form id="project-form" class="card" novalidate>
-          <div id="project-fields"><p class="loading">Wczytuję pytania…</p></div>
+          <div class="field">
+            <label for="simple-name">Nazwa projektu</label>
+            <p class="help" id="simple-name-help">2–60 znaków. Trafi do README i nazwy katalogu.</p>
+            <input id="simple-name" type="text" maxlength="60" aria-describedby="simple-name-help" required>
+          </div>
+
+          <div class="field">
+            <label for="simple-problem">Co ma robić?</label>
+            <p class="help" id="simple-problem-help">Jedno zdanie. To wystarczy, żeby powstał szkielet.</p>
+            <textarea id="simple-problem" rows="3" aria-describedby="simple-problem-help" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="simple-kind">Rodzaj</label>
+            <p class="help" id="simple-kind-help">Domyślnie lokalna aplikacja z API i testami.</p>
+            <select id="simple-kind" aria-describedby="simple-kind-help">
+              <option value="usluga">Aplikacja lokalna (back-office)</option>
+              <option value="strona">Strona firmowa / wizytówka</option>
+              <option value="pwa">PWA (instalowalna w przeglądarce)</option>
+            </select>
+          </div>
+
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit" id="create-project">Utwórz projekt</button>
-            <button class="btn btn-ghost" type="button" id="reset-form">Wyczyść formularz</button>
+            <button class="btn btn-primary" type="submit" id="simple-create">Utwórz projekt</button>
           </div>
-          <p class="hint">Katalog: <code id="slug-preview">data/projects/…</code>. Projekt powstanie w katalogu danych serwera.</p>
+          <p class="hint">Po utworzeniu dostaniesz gotowy szkielet, zielone bramki startowe i ZIP.</p>
         </form>
+
+        <details class="advanced-box">
+          <summary>Zaawansowane: pełny brief (20 pytań)</summary>
+
+          <div id="project-errors" class="error-summary" role="alert" tabindex="-1" hidden>
+            <h2>Popraw odpowiedzi</h2>
+            <ul id="project-error-list"></ul>
+          </div>
+
+          <form id="project-form" novalidate>
+            <div id="project-fields"><p class="loading">Wczytuję pytania…</p></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="create-project">Utwórz z pełnego briefu</button>
+              <button class="btn btn-ghost" type="button" id="reset-form">Wyczyść formularz</button>
+            </div>
+            <p class="hint">Katalog: <code id="slug-preview">data/projects/…</code>. Projekt powstanie w katalogu danych serwera.</p>
+          </form>
+        </details>
       </section>
 
       <section class="view" id="view-skills" aria-labelledby="skills-title" hidden>

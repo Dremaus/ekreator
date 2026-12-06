@@ -145,6 +145,7 @@ function showView(name, options = {}) {
   if (updateHash) history.replaceState(null, '', `#${name}`);
   if (name === 'dashboard') renderDashboard();
   if (name === 'projects') renderProjects();
+  if (name === 'activity') renderActivity();
   if (name === 'skills') renderSkills();
   if (name === 'settings') renderSettings();
   if (name === 'new' && !$('#project-fields').dataset.ready) renderQuestions();
@@ -202,8 +203,6 @@ function renderDashboard() {
   if (!state.stats) return;
   $('#stat-projects').textContent = String(state.stats.projects);
   $('#stat-stages').textContent = state.stats.stages ? `${state.stats.doneStages}/${state.stats.stages}` : '0';
-  $('#stat-ledger').textContent = String(state.stats.ledgerEntries);
-  $('#stat-skills').textContent = String(state.stats.skills);
   $('#nav-projects').textContent = String(state.stats.projects);
 
   const recent = $('#dashboard-projects');
@@ -218,8 +217,6 @@ function renderDashboard() {
   } else {
     for (const project of state.projects.slice(0, 4)) recent.append(projectRow(project));
   }
-
-  renderActivity();
 }
 
 function renderActivity() {
@@ -441,6 +438,66 @@ function clearErrors() {
   for (const field of $$('[aria-invalid="true"]')) field.removeAttribute('aria-invalid');
 }
 
+function showSimpleErrors(errors) {
+  const box = $('#simple-errors');
+  const list = $('#simple-error-list');
+  const fields = { name: 'simple-name', problem: 'simple-problem', kind: 'simple-kind' };
+  list.replaceChildren();
+  for (const error of errors) {
+    const id = fields[error.field];
+    list.append(el('li', {}, [el('a', { href: `#${id ?? 'simple-name'}`, text: error.message })]));
+    if (id) document.getElementById(id)?.setAttribute('aria-invalid', 'true');
+  }
+  box.hidden = false;
+  box.focus();
+}
+
+function clearSimpleErrors() {
+  $('#simple-errors').hidden = true;
+  $('#simple-error-list').replaceChildren();
+  for (const field of ['simple-name', 'simple-problem', 'simple-kind']) {
+    document.getElementById(field)?.removeAttribute('aria-invalid');
+  }
+}
+
+async function createSimpleProject(event) {
+  event.preventDefault();
+  const button = $('#simple-create');
+  if (button.disabled) return;
+  clearSimpleErrors();
+
+  const name = $('#simple-name').value.trim();
+  const problem = $('#simple-problem').value.trim();
+  const kind = $('#simple-kind').value;
+  const errors = [];
+  if (name.length < 2) errors.push({ field: 'name', message: 'Nazwa musi mieć co najmniej 2 znaki.' });
+  if (problem.length < 12) errors.push({ field: 'problem', message: 'Opisz projekt w co najmniej 12 znakach.' });
+  if (errors.length) {
+    showSimpleErrors(errors);
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Tworzę…';
+  try {
+    const data = await api('/api/projects/simple', { method: 'POST', body: { name, problem, kind } });
+    toast(`Gotowe: ${data.name}. Bramki startowe ${data.gate.passed}/${data.gate.total}.`);
+    $('#simple-form').reset();
+    await refreshProjects();
+    openProject(data.slug);
+  } catch (error) {
+    if (error.status === 422 && error.data?.error?.errors) {
+      showSimpleErrors(error.data.error.errors);
+      toast('Popraw nazwę i opis.', 'error');
+    } else {
+      toast(error.message, 'error');
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Utwórz projekt';
+  }
+}
+
 async function createProject(event) {
   event.preventDefault();
   const button = $('#create-project');
@@ -516,26 +573,41 @@ function renderProject(project) {
     ]),
     el('div', { className: 'detail-actions' }, [
       el('a', { className: 'btn btn-primary btn-sm', href: `/api/projects/${project.slug}/export`, text: 'Eksport ZIP', download: '' }),
-      el('button', { className: 'btn btn-ghost btn-sm', type: 'button', text: 'Weryfikuj ledger', onclick: () => verifyLedger(project.slug) }),
-      el('button', { className: 'btn btn-danger btn-sm', type: 'button', text: 'Archiwizuj', onclick: () => archiveProject(project.slug) }),
       el('button', { className: 'btn btn-ghost btn-sm', type: 'button', text: 'Wróć', onclick: () => showView('projects') }),
     ]),
   ]);
   container.append(header);
 
-  const progress = el('div', { className: 'card' }, [
+  const started = project.status.done > 0;
+  const summary = el('div', { className: 'card simple-summary' }, [
     el('div', { className: 'card-head' }, [
-      el('h2', { text: 'Postęp' }),
-      el('span', { className: 'hint', text: `${project.status.done} z ${project.status.total} etapów zamkniętych` }),
+      el('h2', { text: started ? 'Projekt gotowy' : 'Projekt utworzony' }),
+      el('span', { className: 'badge done', text: `${project.status.done}/${project.status.total} etapów` }),
     ]),
+    el('p', {
+      className: 'muted',
+      text: started
+        ? 'Szkielet, testy i dokumentacja są gotowe. Pobierz ZIP albo rozwiń szczegóły techniczne.'
+        : 'Szkielet jest zapisany. Rozwiń szczegóły techniczne, żeby uruchomić bramki.',
+    }),
     progressBar(project.status.done, project.status.total),
-    el('p', { className: 'hint', text: project.ledger.ok ? `Ledger ciągły: ${project.ledger.count} wpisów.` : 'Ledger przerwany — sprawdź integralność.' }),
+    el('p', { className: 'hint', text: `${project.files} plików · ${project.profileLabel} · utworzony ${formatDate(project.createdAt)}` }),
   ]);
-  container.append(progress);
+  container.append(summary);
 
   const list = el('div', { className: 'stage-list' });
   for (const stage of project.stages) list.append(renderStage(project.slug, stage));
-  container.append(el('div', { className: 'card' }, [el('div', { className: 'card-head' }, [el('h2', { text: 'Etapy i bramki' })]), list]));
+
+  const tech = el('details', { className: 'advanced-box' }, [
+    el('summary', { text: 'Szczegóły techniczne: etapy, bramki, ledger' }),
+    el('p', { className: 'hint', text: project.ledger.ok ? `Ledger ciągły: ${project.ledger.count} wpisów.` : 'Ledger przerwany — sprawdź integralność.' }),
+    el('div', { className: 'detail-actions' }, [
+      el('button', { className: 'btn btn-ghost btn-sm', type: 'button', text: 'Weryfikuj ledger', onclick: () => verifyLedger(project.slug) }),
+      el('button', { className: 'btn btn-danger btn-sm', type: 'button', text: 'Archiwizuj', onclick: () => archiveProject(project.slug) }),
+    ]),
+    list,
+  ]);
+  container.append(tech);
 
   const heading = container.querySelector('#project-title');
   if (heading) {
@@ -717,6 +789,7 @@ function bindNavigation() {
   for (const button of $$('[data-view]')) {
     button.addEventListener('click', () => showView(button.dataset.view));
   }
+  $('#simple-form').addEventListener('submit', createSimpleProject);
   $('#project-form').addEventListener('submit', createProject);
   $('#reset-form').addEventListener('click', () => {
     state.answers = defaults();

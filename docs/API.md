@@ -30,14 +30,14 @@ Wszystkie poniższe endpointy wymagają cookie; mutacje dodatkowo `x-csrf-token`
 | GET | `/api/skills` | 26 skilli + audyt |
 | GET | `/api/settings` | wersja, katalog danych, sesja |
 | POST | `/api/projects` | `{ answers }` → 201 `{ slug, stages, gates, written }` |
+| POST | `/api/projects/simple` | `{ name, problem, kind }` → projekt + bramki startowe |
 
 ## Projekt
 
 | Metoda | Ścieżka | Opis |
 | --- | --- | --- |
 | GET | `/api/projects/:slug` | `{ project }` ze etapami, bramkami i ledgerem |
-| POST | `/api/projects/:slug/gate` | `{ stage: number \| "all" }` → wynik bramek |
-| POST | `/api/projects/:slug/done` | `{ stage, reviewer?, note? }` |
+| POST | `/api/projects/:slug/gate` | `{ stage: number \| "all" }` → wynik bramek || POST | `/api/projects/:slug/done` | `{ stage, reviewer?, note? }` |
 | POST | `/api/projects/:slug/verify` | weryfikacja łańcucha ledgera |
 | POST | `/api/projects/:slug/archive` | przeniesienie do `data/archive` |
 | GET | `/api/projects/:slug/export` | ZIP (`application/zip`) |

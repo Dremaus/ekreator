@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ProjectStore, isValidSlug } from '../lib/projects.mjs';
 import { validateAnswers } from '../lib/interview.mjs';
-import { WorkspaceError } from '../lib/workspace.mjs';
+import { WorkspaceError, loadState } from '../lib/workspace.mjs';
 
 const ANSWERS = {
   name: 'Projekt Testowy',
@@ -45,6 +45,12 @@ test('utworzenie projektu zapisuje plan, pliki i ledger', () => {
   assert.equal(list.length, 1);
   assert.equal(list[0].progress.total, created.plan.stages.length);
   assert.equal(list[0].progress.done, 0);
+
+  const state = loadState(join(store.projectsDir, created.slug));
+  assert.deepEqual(
+    Object.keys(state.stages).sort(),
+    created.plan.stages.map((stage) => stage.key).sort(),
+  );
 });
 
 test('drugi projekt o tej samej nazwie dostaje inny slug', () => {

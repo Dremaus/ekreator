@@ -39,15 +39,23 @@ Wejścia:
 - `/admin` — panel administratora (wymaga sesji),
 - `/admin#project/panel-demo` — deep link do projektu; po logowaniu wraca do tego projektu.
 
+## Prosty tryb
+
+Domyślnie panel prosi o **3 rzeczy**: nazwę, jedno zdanie o tym, co projekt ma robić, i rodzaj
+(strona, aplikacja lokalna, PWA). Jeden przycisk tworzy szkielet, uruchamia bramki startowe
+i pokazuje „Pobierz ZIP”.
+
+Pełny brief (20 pytań), etapy, bramki, ledger, skille i ustawienia są pod
+**„Zaawansowane”**. Nie zniknęły — po prostu nie przeszkadzają w codziennym użyciu.
+
 ## Co jest w panelu
 
-- **Pulpit** — liczba projektów, zamkniętych etapów, wpisów w ledgerach i skilli.
-- **Projekty** — lista z postępem, eksport ZIP, archiwizacja.
-- **Nowy projekt** — te same 20 pytań co w silniku; projekt powstaje od razu z całym szkieletem.
-- **Szczegóły** — etapy, bramki, ostatni przebieg, dowód, recenzent, uruchamianie bramek,
-  zamykanie etapu, weryfikacja ledgera.
-- **Skille** — katalog 26 skilli z audytem A/B/C/D.
-- **Ustawienia** — wersja, katalog danych, czas sesji, informacja o kopii.
+- **Pulpit** — liczba projektów i zamkniętych etapów; ostatnie projekty.
+- **Nowy projekt** — 3 pola i jeden przycisk; pełny brief pod „Zaawansowane”.
+- **Projekty** — lista z postępem, eksport ZIP.
+- **Szczegóły** — prosty widok „Projekt gotowy”, ZIP i rozwijane szczegóły techniczne
+  (etapy, bramki, recenzent, weryfikacja ledgera, archiwizacja).
+- **Zaawansowane** — dziennik, 26 skilli z audytem, ustawienia.
 
 ## Silnik
 
@@ -96,12 +104,13 @@ w shellu, Dockerze albo systemd.
 
 ```bash
 npm test
-# 34/34 pass
+# 39/39 pass
 ```
 
+- 4 testy prostego briefu (mapowanie 3 rodzajów, walidacja, plan),
 - 6 testów sesji i PIN-u (blokada, TTL, CSRF),
 - 9 testów projektów (tworzenie, bramki, zamknięcie, recenzent, ZIP, archiwum),
-- 9 testów serwera (CSP, 401/302, CSRF, pełny przepływ, rate limit),
+- 10 testów serwera (CSP, 401/302, CSRF, pełny przepływ, prosty brief, rate limit),
 - 4 testy ZIP (CRC32, EOCD, path traversal, `.forge`),
 - 6 testów silnika (plany 6 profili, szablony, writer, ledger, skille).
 
@@ -118,6 +127,7 @@ lib/
   projects.mjs        magazyn projektów, bramki, ZIP, archiwum
   zip.mjs             minimalny ZIP (store) bez zależności
   interview.mjs       20 pytań i profile
+  simple.mjs          3 pola → pełny brief
   planner.mjs         14 etapów, bramki per profil
   templates.mjs       6 profili + moduły etapowe
   gates.mjs           runner bramek
@@ -149,7 +159,8 @@ Mutacje wymagają nagłówka `x-csrf-token`.
 | POST | `/api/logout` | koniec sesji |
 | GET | `/api/questions` | pytania i profile |
 | GET | `/api/projects` | lista + statystyki |
-| POST | `/api/projects` | utwórz projekt |
+| POST | `/api/projects` | utwórz z pełnego briefu |
+| POST | `/api/projects/simple` | 3 pola → projekt + bramki startowe |
 | GET | `/api/projects/:slug` | szczegóły, etapy, bramki |
 | POST | `/api/projects/:slug/gate` | uruchom bramki etapu |
 | POST | `/api/projects/:slug/done` | zamknij etap (recenzent dla manualnych) |
@@ -188,7 +199,7 @@ Pełna lista: [`docs/DEBT.md`](docs/DEBT.md).
 ## Status
 
 - Wersja **0.1.0**, format workspace **v1**.
-- Testy **34/34**.
+- Testy **39/39**.
 - Skille **26/26 A**.
 - Lighthouse **100/100/100** (strona i panel).
-- Ostatni sprawdzony przepływ: login → projekt → bramki 3/3 → etap zamknięty → eksport ZIP.
+- Ostatni sprawdzony przepływ: 3 pola → projekt → bramki startowe → ZIP.
