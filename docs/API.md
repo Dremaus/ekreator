@@ -76,9 +76,9 @@ długich logów do przeglądarki.
   "ai": {
     "used": true,
     "role": "main",
-    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
     "route": "landing",
-    "latencyMs": 1880,
+    "latencyMs": 12600,
     "skills": [{ "id": "ecc/brand-voice", "name": "brand-voice", "source": "ECC" }]
   }
 }

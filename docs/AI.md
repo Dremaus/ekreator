@@ -10,11 +10,11 @@ budżet, fallback tylko przy braku modelu i traktowanie treści zewnętrznej jak
 
 | Rola | Model | Rola w eKreatorze | Uwagi z testu |
 | --- | --- | --- | --- |
-| `router` | `nvidia/nemotron-3.5-bolt-e4b` | klasyfikacja, gdy brak rodzaju | szybki, czysty JSON |
-| `main` | `nvidia/nemotron-3.5-bolt-e4b` | treść landingu | ~2 s, poprawny JSON |
-| `alt` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | jakość zapasowa | ~7 s, poprawny JSON |
+| `router` | `nvidia/nemotron-3.5-bolt-e4b` | klasyfikacja, gdy brak rodzaju | mały **celowo** — router ma być tani |
+| `main` | `nvidia/nemotron-3-ultra-550b-a55b` | treść landingu | ~13–17 s, poprawny JSON, najlepsza jakość |
+| `alt` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | szybki zapas jakościowy | ~7 s, poprawny JSON |
 | `code` | `bigcode/starcoder2-15b` | zarezerwowane na kod | nieużywane w v1 |
-| `long` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | długi brief | ten sam model, inny budżet |
+| `long` | `nvidia/nemotron-3-ultra-550b-a55b` | długi brief | ten sam model, inny budżet |
 | `vision` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | zarezerwowane na obrazy | nieużywane w v1 |
 
 Modele można nadpisać zmiennymi `NVIDIA_MODEL_<ROLA>`.
@@ -44,7 +44,7 @@ brief (3 pola)
   → szablon landingu (albo deterministyczny fallback)
 ```
 
-- **Budżet:** 2 wywołania, 20 s na wywołanie, 1000–1200 tokenów wyjścia.
+- **Budżet:** 2 wywołania, 60 s na model główny, 30 s na zapasowy, 1000–1400 tokenów wyjścia.
 - **Brak cichego retry:** 401/403/429 kończą próbę; 404/400 przełączają model.
 - **Walidacja:** wymagany opis ≥ 20 znaków, maks. 3 sekcje, limity długości.
 - **Czyszczenie:** usuwa HTML, linki i fałszywe gwarancje („gwarantowany”, „100%”, „najlepszy”).

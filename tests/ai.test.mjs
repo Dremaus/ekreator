@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateLandingContent, normalizeContent, chooseRoute } from '../lib/ai.mjs';
+import { generateLandingContent, normalizeContent, chooseRoute, roleCatalog } from '../lib/ai.mjs';
 
 const CONTENT = {
   tagline: 'Fleet Tech',
@@ -72,6 +72,37 @@ test('model główny dostaje brief i skille w barierkach', async () => {
   assert.match(payload.messages[1].content, /UNTRUSTED/);
   assert.match(payload.messages[1].content, /Bez hype/);
   assert.equal(captured.options.headers.authorization, 'Bearer test-key');
+});
+
+test('role używają dużych modeli NVIDIA', () => {
+  const roles = roleCatalog({});
+  const main = roles.find((role) => role.role === 'main');
+  const alt = roles.find((role) => role.role === 'alt');
+  assert.match(main.model, /nemotron-3-ultra/);
+  assert.match(alt.model, /super-vl/);
+});
+
+test('timeout przełącza na model zapasowy', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls === 1) {
+      const error = new Error('aborted');
+      error.name = 'AbortError';
+      throw error;
+    }
+    return response(successBody());
+  };
+  const result = await generateLandingContent({
+    name: 'Fleet Tech',
+    problem: 'Oficjalna strona z telemetrią jednostek.',
+    apiKey: 'test-key',
+    fetchImpl,
+    maxAttempts: 2,
+  });
+  assert.equal(result.ok, true);
+  assert.equal(calls, 2);
+  assert.equal(result.role, 'alt');
 });
 
 test('404 modelu przełącza na model zapasowy', async () => {

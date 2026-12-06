@@ -442,7 +442,7 @@ function applyAiAvailability() {
   box.disabled = false;
   const main = (status.roles ?? []).find((role) => role.role === 'main');
   const skills = status.skills?.available ? ` + ${status.skills.count} skilli Skill-Master` : '';
-  help.textContent = `AI gotowe: ${main?.model ?? 'model główny'}${skills}. Brief i wybrane skille zostaną wysłane do NVIDIA.`;
+  help.textContent = `AI gotowe: ${main?.model ?? 'model główny'}${skills}. Brief i wybrane skille zostaną wysłane do NVIDIA. Może potrwać do 60 s.`;
 }
 
 async function searchExternalSkills(event) {

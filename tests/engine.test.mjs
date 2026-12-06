@@ -77,6 +77,7 @@ test('static-web generuje landing z sekcjami, nie formularz CRUD', () => {
   assert.doesNotMatch(files['index.html'], /<form/i);
   assert.doesNotMatch(files['index.html'], /Nowy wpis/);
   assert.equal(files['src/store.mjs'], undefined);
+  assert.match(files['robots.txt'], /Allow: \//);
 });
 
 test('static-web używa treści AI, jeśli jest dostępna', () => {

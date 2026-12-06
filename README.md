@@ -125,7 +125,7 @@ w shellu, Dockerze albo systemd.
 
 ```bash
 npm test
-# 57/57 pass
+# 59/59 pass
 ```
 
 - 4 testy prostego briefu (mapowanie 3 rodzajów, walidacja, plan),
@@ -134,8 +134,8 @@ npm test
 - 11 testów serwera (CSP, 401/302, CSRF, pełny przepływ, prosty brief, AI fallback, rate limit),
 - 4 testy ZIP (CRC32, EOCD, path traversal, `.forge`),
 - 8 testów silnika (plany 6 profili, landing, treść AI, szablony, writer, ledger, skille),
-- 8 testów AI (walidacja, czyszczenie, fallback modeli, budżet),
-- 6 testów Skill-Master (indeks, wyszukiwanie, wybór, priorytet landingowy, barierki, ścieżki).
+- 10 testów AI (walidacja, czyszczenie, gwarancje, role, timeout, fallback modeli, budżet),
+- 7 testów Skill-Master (indeks, wyszukiwanie, wybór, priorytet landingowy, barierki, ścieżki).
 
 QA w przeglądarce: logowanie PIN, utworzenie projektu (7 etapów, 19 plików), bramki etapu 0
 (**3/3 pass**), zamknięcie etapu, 0 błędów konsoli. Lighthouse: **100/100/100**
@@ -226,7 +226,7 @@ Pełna lista: [`docs/DEBT.md`](docs/DEBT.md).
 ## Status
 
 - Wersja **0.1.0**, format workspace **v1**.
-- Testy **57/57**.
+- Testy **59/59**.
 - Skille **26/26 A** + 2 016 z Skill-Master (opcjonalnie).
 - Lighthouse **100/100/100** (strona i panel).
-- Ostatni sprawdzony przepływ: 3 pola → AI (Bolt, 2 s) → landing → bramki 3/3 → ZIP.
+- Ostatni sprawdzony przepływ: 3 pola → AI (Ultra, ~13 s) → landing → bramki 3/3 → ZIP.

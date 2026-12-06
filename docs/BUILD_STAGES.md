@@ -95,13 +95,13 @@ bramki 3/3 → etap zamknięty → 0 błędów konsoli; Lighthouse panelu 100/10
 
 **Artefakty:**
 
-- 57 testów `node --test`: auth, projekty, serwer, ZIP, silnik, prosty brief.
+- 59 testów `node --test`: auth, projekty, serwer, ZIP, silnik, prosty brief.
 - GitHub Actions: matrix Ubuntu + Windows, Node 22.
 - `Dockerfile` (non-root, health check), `docker-compose.yml` (read-only, tmpfs, wolumen),
   `deploy/Caddyfile`, `docs/DEPLOY.md`.
 - README, SECURITY, API, ADR, DEBT.
 
-**Bramki:** `npm test` lokalnie 57/57; CI na push/PR; health check kontenera.
+**Bramki:** `npm test` lokalnie 59/59; CI na push/PR; health check kontenera.
 
 **Ograniczenie:** CI nie uruchamia testów przeglądarkowych ani Dockera.
 
@@ -152,17 +152,18 @@ Lighthouse panelu nadal 100/100/100.
   barierki `UNTRUSTED`, ochrona ścieżek.
 - `server.mjs`: `/api/ai/status`, `/api/skills/search`, `useAi` w prostym briefie.
 - UI: checkbox AI, wyszukiwarka Skill-Master, status modeli w ustawieniach.
-- Modele: main/router `nemotron-3.5-bolt-e4b`, alt `nemotron-3.5-super-vl-120b-a12b`.
+- Modele: main `nemotron-3-ultra-550b-a55b`, router `nemotron-3.5-bolt-e4b`,
+  alt `nemotron-3.5-super-vl-120b-a12b`.
   Odrzucone po pomiarach: Gemma (404), Mistral Large (168 s), GLM (294 s), Kimi (503).
 
-**Bramki:** 8 testów AI, 7 testów Skill-Master, 1 test treści AI w landingu; live test:
-AI wygenerowało landing w 1,9 s z `brand-voice`, `seo`, `article-writing`, bramki 3/3.
+**Bramki:** 10 testów AI, 7 testów Skill-Master, 1 test treści AI w landingu; live test:
+AI (Ultra 550B) wygenerowało landing w 12,6 s z `brand-voice`, `seo`, `article-writing`, bramki 3/3.
 
 **Ograniczenie:** AI dotyczy tylko treści landingu. Nie generuje kodu ani nie czyta repozytoriów.
 
 ## Stan obecny
 
-- Testy: **57/57**.
+- Testy: **59/59**.
 - Skille: **26/26 A** + 2 016 z Skill-Master (opcjonalnie).
 - Lighthouse: **100/100/100** strona i panel.
 - Przepływ UI sprawdzony na żywym serwerze: 3 pola → projekt → bramki → ZIP.
