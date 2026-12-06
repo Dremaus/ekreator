@@ -123,6 +123,14 @@
             </select>
           </div>
 
+          <div class="field">
+            <label class="check" for="simple-ai">
+              <input type="checkbox" id="simple-ai">
+              <span>Wzbogać treść przez AI</span>
+            </label>
+            <p class="help" id="simple-ai-help">Opcjonalnie: brief i wybrane skille zostaną wysłane do NVIDIA.</p>
+          </div>
+
           <div class="form-actions">
             <button class="btn btn-primary" type="submit" id="simple-create">Utwórz projekt</button>
           </div>
@@ -152,10 +160,27 @@
         <div class="view-head">
           <div>
             <h1 id="skills-title" tabindex="-1">Skille</h1>
-            <p>Katalog wyprowadzony z etapów sześciu aplikacji. To nie porada prawna.</p>
+            <p>Wbudowany katalog eKreatora i zewnętrzny Skill-Master.</p>
           </div>
           <span class="badge" id="skills-audit">—</span>
         </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Skill-Master</h2>
+            <span class="badge" id="external-count">—</span>
+          </div>
+          <p class="hint" id="external-status">Sprawdzam katalog…</p>
+          <form id="skill-search" class="skill-search" novalidate>
+            <label for="skill-query">Szukaj w Skill-Master</label>
+            <div class="search-row">
+              <input id="skill-query" type="search" placeholder="np. landing, seo, brand, copywriting" maxlength="80">
+              <button class="btn btn-primary btn-sm" type="submit" id="skill-search-submit">Szukaj</button>
+            </div>
+          </form>
+          <div id="external-results" class="skill-grid"></div>
+        </div>
+
         <div id="skills-grid" class="skill-grid"><p class="loading">Wczytuję…</p></div>
       </section>
 

@@ -21,6 +21,8 @@ systemem wieloużytkownikowym.
 | Strony chronione | `/admin` sprawdza sesję; `admin.html` nie jest serwowany bezpośrednio |
 | Błędy | 500 bez stack trace; log tylko metody i ścieżki |
 | Sekrety | PIN i dane tylko po stronie serwera; brak sekretów w repo |
+| AI | klucz tylko w env; wywołanie serwerowe; zgoda checkboxem; brak logowania promptów |
+| Skill-Master | treść skilli jako UNTRUSTED; ścieżki ograniczone do katalogu |
 
 ## Granice zaufania
 
@@ -35,6 +37,10 @@ systemem wieloużytkownikowym.
 6. **Brak MFA, resetu hasła i ról.** PIN jest jedynym sekretem; zmiana wymaga restartu z nowym env.
 7. **Brak rate limitingu poza logowaniem.** Panel jest lokalny; przy publicznym wystawieniu
    dodaj limit na proxy.
+8. **AI wysyła brief do NVIDIA.** Tylko po zaznaczeniu checkboxa. Klucz zostaje na serwerze,
+   ale dane opuszczają komputer — nie wpisuj sekretów ani danych osobowych.
+9. **Skille są niezaufane.** Fragmenty Skill-Master trafiają do promptu jako dane w barierkach;
+   eKreator ich nie wykonuje.
 
 ## Wdrożenie produkcyjne
 

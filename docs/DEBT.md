@@ -29,6 +29,12 @@
 15. **Brak podpisu artefaktów.** Ledger wykrywa edycję wpisu, nie podmianę całego pliku.
 16. **Brak testu 360 px i czytnika ekranu** (NVDA/VoiceOver).
 17. **PDF/XML nie są generowane** przez szablony; etap mówi to wprost.
+18. **AI dotyczy tylko treści landingu.** Nie generuje kodu, nie czyta repozytoriów i nie
+    zastępuje redakcji. Wynik może wymagać poprawek.
+19. **Dostępność modeli NVIDIA zmienia się per konto.** Lista `/v1/models` nie gwarantuje
+    wdrożenia; runner ma fallback, ale jakość zależy od modelu.
+20. **Skill-Master jest indeksem w pamięci.** 2 016 wpisów (~3 MB) wczytuje się przy pierwszym
+    użyciu; brak wersjonowania po stronie eKreatora.
 
 ## Kolejność spłaty
 

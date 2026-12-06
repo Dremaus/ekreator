@@ -6,6 +6,8 @@ coverage/
 .env
 .env.*
 !.env.example
+nvidia.key
+API*.txt
 *.log
 .DS_Store
 Thumbs.db

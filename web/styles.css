@@ -497,6 +497,11 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 .skill p { color: var(--muted); font-size: 0.82rem; margin: 0; }
 .skill .grade { float: right; color: var(--ok); font-weight: 700; font-size: 0.78rem; }
 
+.skill-search { margin: 0.6rem 0 1rem; }
+.skill-search > label { display: block; font-weight: 650; margin-bottom: 0.3rem; }
+.search-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.search-row input { flex: 1 1 240px; }
+
 .toast {
   position: fixed;
   right: 1rem;

@@ -198,6 +198,30 @@ test('prosty brief: 3 pola tworzą projekt i zielone bramki', async (t) => {
   assert.ok(project.stages.length >= 4);
 });
 
+test('AI bez klucza nie blokuje projektu', async (t) => {
+  const { base } = await start(t);
+  const { cookie, data } = await login(base);
+  const response = await fetch(`${base}/api/projects/simple`, {
+    method: 'POST',
+    headers: headers(cookie, data.csrf, true),
+    body: JSON.stringify({
+      name: 'AI Fallback',
+      problem: 'Prosta strona firmowa bez klucza AI.',
+      kind: 'strona',
+      useAi: true,
+    }),
+  });
+  assert.equal(response.status, 201);
+  const body = await response.json();
+  assert.equal(body.ai.used, false);
+  assert.equal(body.ai.reason, 'no_key');
+
+  const status = await fetch(`${base}/api/ai/status`, { headers: { cookie } });
+  const statusBody = await status.json();
+  assert.equal(statusBody.configured, false);
+  assert.ok(statusBody.roles.length >= 4);
+});
+
 test('pięć błędnych PIN-ów blokuje kolejne próby (429)', async (t) => {
   const { base } = await start(t);
   for (let index = 0; index < 5; index += 1) await login(base, '000000');

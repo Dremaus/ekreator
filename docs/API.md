@@ -27,10 +27,12 @@ Wszystkie poniższe endpointy wymagają cookie; mutacje dodatkowo `x-csrf-token`
 | GET | `/api/questions` | 20 pytań + profile |
 | GET | `/api/projects` | lista + `stats` |
 | GET | `/api/activity` | ostatnie 20 zdarzeń z ledgerów |
-| GET | `/api/skills` | 26 skilli + audyt |
-| GET | `/api/settings` | wersja, katalog danych, sesja |
+| GET | `/api/skills` | 26 skilli + audyt + podsumowanie Skill-Master |
+| GET | `/api/skills/search?q=&limit=` | wyszukiwanie w Skill-Master |
+| GET | `/api/ai/status` | `{ configured, roles, skills }` |
+| GET | `/api/settings` | wersja, katalog danych, sesja, AI |
 | POST | `/api/projects` | `{ answers }` → 201 `{ slug, stages, gates, written }` |
-| POST | `/api/projects/simple` | `{ name, problem, kind }` → projekt + bramki startowe |
+| POST | `/api/projects/simple` | `{ name, problem, kind, useAi }` → projekt + bramki startowe |
 
 ## Projekt
 
@@ -45,7 +47,6 @@ Wszystkie poniższe endpointy wymagają cookie; mutacje dodatkowo `x-csrf-token`
 ### Bramki
 
 Wynik:
-
 ```json
 {
   "ok": true,
@@ -65,6 +66,29 @@ długich logów do przeglądarki.
 - wymaga wcześniejszego zielonego przebiegu bramek,
 - etap z bramką `manual` wymaga niepustego `reviewer`,
 - zwraca `{ changed, next }`.
+
+### AI i Skill-Master
+
+`POST /api/projects/simple` przyjmuje `useAi: true` (tylko `kind: "strona"`). Odpowiedź zawiera:
+
+```json
+{
+  "ai": {
+    "used": true,
+    "role": "main",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "route": "landing",
+    "latencyMs": 1880,
+    "skills": [{ "id": "ecc/brand-voice", "name": "brand-voice", "source": "ECC" }]
+  }
+}
+```
+
+Gdy AI jest wyłączone, brakuje klucza lub model zwróci błąd, projekt nadal powstaje,
+a `ai.used` jest `false` z `reason` (`no_key`, `not_landing`, `invalid_json`, `http_*`).
+
+`GET /api/ai/status` zwraca skonfigurowanie, role modeli i dostępność Skill-Master.
+`GET /api/skills/search?q=landing` przeszukuje indeks Skill-Master (maks. 30 wyników).
 
 ### Kody
 

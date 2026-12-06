@@ -12,6 +12,8 @@ const state = {
   activity: [],
   skills: [],
   audit: null,
+  external: null,
+  aiStatus: null,
   settings: null,
   currentSlug: null,
   currentProject: null,
@@ -419,6 +421,76 @@ function updateSlugPreview() {
   if (node) node.textContent = `data/projects/${slugify(name)}`;
 }
 
+function applyAiAvailability() {
+  const box = $('#simple-ai');
+  const help = $('#simple-ai-help');
+  if (!box || !help) return;
+  const status = state.aiStatus;
+  const kind = $('#simple-kind').value;
+  if (!status?.configured) {
+    box.checked = false;
+    box.disabled = true;
+    help.textContent = 'AI niedostępne: ustaw NVIDIA_API_KEY i zrestartuj serwer.';
+    return;
+  }
+  if (kind !== 'strona') {
+    box.checked = false;
+    box.disabled = true;
+    help.textContent = 'AI dotyczy tylko strony (landing).';
+    return;
+  }
+  box.disabled = false;
+  const main = (status.roles ?? []).find((role) => role.role === 'main');
+  const skills = status.skills?.available ? ` + ${status.skills.count} skilli Skill-Master` : '';
+  help.textContent = `AI gotowe: ${main?.model ?? 'model główny'}${skills}. Brief i wybrane skille zostaną wysłane do NVIDIA.`;
+}
+
+async function searchExternalSkills(event) {
+  event.preventDefault();
+  const query = $('#skill-query').value.trim();
+  if (query.length < 2) {
+    toast('Wpisz co najmniej 2 znaki.', 'error');
+    return;
+  }
+  const results = $('#external-results');
+  results.replaceChildren(el('p', { className: 'loading', text: 'Szukam…' }));
+  try {
+    const data = await api(`/api/skills/search?q=${encodeURIComponent(query)}`);
+    results.replaceChildren();
+    if (!data.results.length) {
+      results.append(el('p', { className: 'empty', text: 'Brak trafień w Skill-Master.' }));
+      return;
+    }
+    for (const skill of data.results) {
+      results.append(
+        el('article', { className: 'skill' }, [
+          el('span', { className: 'grade', text: skill.source }),
+          el('h3', { text: skill.name }),
+          el('p', { className: 'mono', text: skill.id }),
+          el('p', { text: skill.description }),
+          el('p', { className: 'hint', text: (skill.tags ?? []).join(' · ') }),
+        ]),
+      );
+    }
+  } catch (error) {
+    results.replaceChildren(el('p', { className: 'empty', text: error.message }));
+  }
+}
+
+function renderExternalSummary() {
+  const external = state.external;
+  const count = $('#external-count');
+  const status = $('#external-status');
+  if (!count || !status) return;
+  if (external?.available) {
+    count.textContent = `${external.count} skilli`;
+    status.textContent = `Połączono z Skill-Master. Źródła: ${external.sources.map((source) => `${source.name} (${source.count})`).slice(0, 4).join(', ')}.`;
+  } else {
+    count.textContent = 'niedostępne';
+    status.textContent = 'Brak katalogu. Ustaw SKILL_MASTER_DIR na lokalny klon Skill-Master i zrestartuj serwer.';
+  }
+}
+
 function showErrors(errors) {
   const summary = $('#project-errors');
   const list = $('#project-error-list');
@@ -480,8 +552,16 @@ async function createSimpleProject(event) {
   button.disabled = true;
   button.textContent = 'Tworzę…';
   try {
-    const data = await api('/api/projects/simple', { method: 'POST', body: { name, problem, kind } });
-    toast(`Gotowe: ${data.name}. Bramki startowe ${data.gate.passed}/${data.gate.total}.`);
+    const data = await api('/api/projects/simple', {
+      method: 'POST',
+      body: { name, problem, kind, useAi: Boolean($('#simple-ai')?.checked) },
+    });
+    const aiNote = data.ai?.used
+      ? ` AI: ${data.ai.role}/${data.ai.model}${data.ai.skills?.length ? ` + ${data.ai.skills.length} skilli` : ''}.`
+      : data.ai?.reason && data.ai.reason !== 'not_requested'
+        ? ' AI niedostępne — użyto szablonu.'
+        : '';
+    toast(`Gotowe: ${data.name}. Bramki startowe ${data.gate.passed}/${data.gate.total}.${aiNote}`);
     $('#simple-form').reset();
     await refreshProjects();
     openProject(data.slug);
@@ -747,6 +827,7 @@ async function archiveProject(slug) {
 /* ——— skille i ustawienia ——— */
 
 function renderSkills() {
+  renderExternalSummary();
   const grid = $('#skills-grid');
   grid.replaceChildren();
   if (!state.skills.length) {
@@ -780,6 +861,7 @@ function renderSettings() {
     el('p', { text: `eKreator ${state.settings.version} · format workspace v${state.settings.workspaceVersion}` }),
     el('p', { className: 'mono', text: state.settings.dataDir }),
     el('p', { className: 'hint', text: `Sesja: ${state.settings.sessionHours} h · cookie Secure: ${state.settings.secureCookie ? 'tak' : 'nie'} · skilli: ${state.settings.skills}` }),
+    el('p', { className: 'hint', text: `AI: ${state.aiStatus?.configured ? 'skonfigurowane' : 'brak klucza NVIDIA_API_KEY'} · Skill-Master: ${state.external?.available ? `${state.external.count} skilli` : 'niedostępny'}` }),
   );
 }
 
@@ -791,6 +873,8 @@ function bindNavigation() {
   }
   $('#simple-form').addEventListener('submit', createSimpleProject);
   $('#project-form').addEventListener('submit', createProject);
+  $('#simple-kind').addEventListener('change', applyAiAvailability);
+  $('#skill-search').addEventListener('submit', searchExternalSkills);
   $('#reset-form').addEventListener('click', () => {
     state.answers = defaults();
     renderQuestions();
@@ -827,12 +911,13 @@ async function init() {
     state.expiresAt = session.expiresAt;
     $('#session-info').textContent = `Sesja do ${new Date(session.expiresAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}`;
 
-    const [questionsData, projectsData, activityData, skillsData, settings] = await Promise.all([
+    const [questionsData, projectsData, activityData, skillsData, settings, aiStatus] = await Promise.all([
       api('/api/questions'),
       api('/api/projects'),
       api('/api/activity'),
       api('/api/skills'),
       api('/api/settings'),
+      api('/api/ai/status'),
     ]);
     state.questions = questionsData.questions;
     state.profiles = questionsData.profiles;
@@ -841,10 +926,13 @@ async function init() {
     state.activity = activityData.activity;
     state.skills = skillsData.skills;
     state.audit = skillsData.audit;
+    state.external = skillsData.external;
     state.settings = settings;
+    state.aiStatus = aiStatus;
     state.answers = defaults();
     $('#skills-audit').textContent = `A=${state.audit.counts.A} · ${state.audit.total} skilli`;
     renderQuestions();
+    applyAiAvailability();
     route();
   } catch (error) {
     toast(`Nie udało się wczytać panelu: ${error.message}`, 'error');

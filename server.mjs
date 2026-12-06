@@ -14,6 +14,8 @@ import { SKILLS } from './lib/skill-catalog.mjs';
 import { auditSkills } from './lib/skills.mjs';
 import { WORKSPACE_VERSION, APP_VERSION } from './lib/version.mjs';
 import { WorkspaceError } from './lib/workspace.mjs';
+import { generateLandingContent, roleCatalog } from './lib/ai.mjs';
+import { loadSkillMaster, searchSkills, selectLandingSkills, catalogSummary } from './lib/skill-master.mjs';
 
 const WEB_DIR = fileURLToPath(new URL('./web/', import.meta.url));
 const COOKIE = 'ekreator_session';
@@ -46,6 +48,8 @@ export function buildConfig(env = process.env) {
     host: env.HOST ?? '127.0.0.1',
     port,
     dataDir: resolve(env.EKREATOR_DATA ?? 'data'),
+    skillMasterDir: env.SKILL_MASTER_DIR ? resolve(env.SKILL_MASTER_DIR) : null,
+    nvidiaApiKey: String(env.NVIDIA_API_KEY ?? '').trim(),
     pin,
     secureCookie: env.EKREATOR_SECURE_COOKIE === 'true',
     trustProxy: env.EKREATOR_TRUST_PROXY === 'true',
@@ -183,6 +187,19 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
     now,
   });
 
+  let skillCatalog = null;
+  let skillError = null;
+  function getSkillCatalog() {
+    if (!resolved.skillMasterDir) return null;
+    if (skillCatalog || skillError) return skillCatalog;
+    try {
+      skillCatalog = loadSkillMaster(resolved.skillMasterDir);
+    } catch (error) {
+      skillError = error.message;
+    }
+    return skillCatalog;
+  }
+
   const server = createServer(async (req, res) => {
     res.securityHeaders = securityHeaders(resolved);
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -295,7 +312,37 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
         }
 
         if (req.method === 'GET' && url.pathname === '/api/skills') {
-          return sendJson(res, 200, { skills: SKILLS, audit: auditSkills(SKILLS) });
+          return sendJson(res, 200, {
+            skills: SKILLS,
+            audit: auditSkills(SKILLS),
+            external: catalogSummary(getSkillCatalog()),
+            externalError: skillError,
+          });
+        }
+
+        if (req.method === 'GET' && url.pathname === '/api/skills/search') {
+          const catalog = getSkillCatalog();
+          if (!catalog) {
+            return sendJson(res, 200, { results: [], external: catalogSummary(null), externalError: skillError });
+          }
+          const query = url.searchParams.get('q') ?? '';
+          const limit = Math.min(Math.max(Number(url.searchParams.get('limit') ?? 12), 1), 30);
+          const results = searchSkills(catalog, query, limit).map((skill) => ({
+            id: skill.id,
+            name: skill.name,
+            description: String(skill.description ?? '').slice(0, 280),
+            source: skill.sourceName || skill.source,
+            tags: (skill.tags ?? []).slice(0, 8),
+          }));
+          return sendJson(res, 200, { results, external: catalogSummary(catalog) });
+        }
+
+        if (req.method === 'GET' && url.pathname === '/api/ai/status') {
+          return sendJson(res, 200, {
+            configured: Boolean(resolved.nvidiaApiKey),
+            roles: roleCatalog(),
+            skills: catalogSummary(getSkillCatalog()),
+          });
         }
 
         if (req.method === 'GET' && url.pathname === '/api/settings') {
@@ -307,6 +354,8 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
             secureCookie: resolved.secureCookie,
             sessionHours: resolved.sessionHours,
             skills: SKILLS.length,
+            ai: { configured: Boolean(resolved.nvidiaApiKey), roles: roleCatalog() },
+            skillMaster: catalogSummary(getSkillCatalog()),
           });
         }
 
@@ -339,7 +388,41 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
           }
           if (!sameOrigin(req)) return sendJson(res, 403, { error: { code: 'origin', message: 'Niedozwolone źródło żądania.' } });
           const body = await readJson(req);
-          const validation = simpleAnswers(body);
+          let content = null;
+          let ai = { used: false, reason: 'not_requested' };
+
+          if (body.useAi) {
+            if (body.kind !== 'strona') {
+              ai = { used: false, reason: 'not_landing' };
+            } else if (!resolved.nvidiaApiKey) {
+              ai = { used: false, reason: 'no_key' };
+            } else {
+              const catalog = getSkillCatalog();
+              const selected = selectLandingSkills(catalog, `${body.name}. ${body.problem}`, 3);
+              const generated = await generateLandingContent({
+                name: body.name,
+                problem: body.problem,
+                kind: body.kind,
+                apiKey: resolved.nvidiaApiKey,
+                skills: selected,
+              });
+              if (generated.ok) {
+                content = generated.content;
+                ai = {
+                  used: true,
+                  role: generated.role,
+                  model: generated.model,
+                  route: generated.route,
+                  latencyMs: generated.latencyMs,
+                  skills: generated.skills ?? [],
+                };
+              } else {
+                ai = { used: false, reason: generated.reason };
+              }
+            }
+          }
+
+          const validation = simpleAnswers({ ...body, content });
           if (!validation.ok) {
             return sendJson(res, 422, {
               error: { code: 'invalid_answers', message: 'Popraw nazwę i opis projektu.', errors: validation.errors },
@@ -358,6 +441,7 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
             gates: created.plan.summary.gateCount,
             written: created.written,
             gate: gate.summary,
+            ai,
           });
         }
 

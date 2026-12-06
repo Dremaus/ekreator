@@ -29,6 +29,14 @@ npm run demo                        # opcjonalnie: projekt panel-demo
 # http://127.0.0.1:7318
 ```
 
+Opcjonalne AI i Skill-Master:
+
+```powershell
+$env:NVIDIA_API_KEY = (Get-Content "C:\path\to\nvidia.key" -Raw).Trim()
+$env:SKILL_MASTER_DIR = "C:\path\to\Skill-Master"
+.\start.cmd
+```
+
 Bez ustawionego PIN-u serwer wygeneruje tymczasowy PIN i wypisze go w konsoli. Po restarcie
 taki PIN się zmienia — do stałej pracy ustaw `EKREATOR_ADMIN_PIN`.
 
@@ -47,6 +55,19 @@ i pokazuje „Pobierz ZIP”.
 
 Pełny brief (20 pytań), etapy, bramki, ledger, skille i ustawienia są pod
 **„Zaawansowane”**. Nie zniknęły — po prostu nie przeszkadzają w codziennym użyciu.
+
+## AI i Skill-Master (opcjonalnie)
+
+Checkbox **„Wzbogać treść przez AI”** wysyła brief i maks. 3 skille z
+[Skill-Master](https://github.com/Dremaus/Skill-Master) do NVIDIA NIM. Domyślnie wyłączony.
+
+- role modeli jak w `Edge-llm`: router, main, alt, code, long, vision,
+- najpierw reguły, potem mały klasyfikator,
+- budżet 2 wywołań, brak cichego retry na 401/403/429,
+- treść skilli w barierkach `UNTRUSTED`,
+- fallback do szablonu, gdy AI zawiedzie.
+
+Szczegóły i pomiary modeli: [`docs/AI.md`](docs/AI.md).
 
 ## Co jest w panelu
 
@@ -104,15 +125,17 @@ w shellu, Dockerze albo systemd.
 
 ```bash
 npm test
-# 40/40 pass
+# 57/57 pass
 ```
 
 - 4 testy prostego briefu (mapowanie 3 rodzajów, walidacja, plan),
 - 6 testów sesji i PIN-u (blokada, TTL, CSRF),
 - 9 testów projektów (tworzenie, bramki, zamknięcie, recenzent, ZIP, archiwum),
-- 10 testów serwera (CSP, 401/302, CSRF, pełny przepływ, prosty brief, rate limit),
+- 11 testów serwera (CSP, 401/302, CSRF, pełny przepływ, prosty brief, AI fallback, rate limit),
 - 4 testy ZIP (CRC32, EOCD, path traversal, `.forge`),
-- 7 testów silnika (plany 6 profili, landing static-web, szablony, writer, ledger, skille).
+- 8 testów silnika (plany 6 profili, landing, treść AI, szablony, writer, ledger, skille),
+- 8 testów AI (walidacja, czyszczenie, fallback modeli, budżet),
+- 6 testów Skill-Master (indeks, wyszukiwanie, wybór, priorytet landingowy, barierki, ścieżki).
 
 QA w przeglądarce: logowanie PIN, utworzenie projektu (7 etapów, 19 plików), bramki etapu 0
 (**3/3 pass**), zamknięcie etapu, 0 błędów konsoli. Lighthouse: **100/100/100**
@@ -134,6 +157,8 @@ lib/
   workspace.mjs       init/scaffold/gate/done/verify
   ledger.mjs          append-only + hash chain
   skills.mjs          26 skilli i audyt
+  ai.mjs              role modeli NVIDIA + budżet
+  skill-master.mjs    indeks i wybór skilli z Skill-Master
 web/
   index.html          strona produktu
   login.html/.js      logowanie PIN
@@ -160,14 +185,16 @@ Mutacje wymagają nagłówka `x-csrf-token`.
 | GET | `/api/questions` | pytania i profile |
 | GET | `/api/projects` | lista + statystyki |
 | POST | `/api/projects` | utwórz z pełnego briefu |
-| POST | `/api/projects/simple` | 3 pola → projekt + bramki startowe |
+| POST | `/api/projects/simple` | 3 pola → projekt + bramki (+ AI) |
 | GET | `/api/projects/:slug` | szczegóły, etapy, bramki |
 | POST | `/api/projects/:slug/gate` | uruchom bramki etapu |
 | POST | `/api/projects/:slug/done` | zamknij etap (recenzent dla manualnych) |
 | POST | `/api/projects/:slug/verify` | weryfikuj ledger |
 | POST | `/api/projects/:slug/archive` | przenieś do archiwum |
 | GET | `/api/projects/:slug/export` | ZIP projektu |
-| GET | `/api/skills` | katalog i audyt |
+| GET | `/api/skills` | katalog i audyt + Skill-Master |
+| GET | `/api/skills/search?q=` | wyszukiwanie w Skill-Master |
+| GET | `/api/ai/status` | modele, klucz, Skill-Master |
 | GET | `/api/settings` | konfiguracja widoczna dla admina |
 
 Pełny opis: [`docs/API.md`](docs/API.md).
@@ -199,7 +226,7 @@ Pełna lista: [`docs/DEBT.md`](docs/DEBT.md).
 ## Status
 
 - Wersja **0.1.0**, format workspace **v1**.
-- Testy **40/40**.
-- Skille **26/26 A**.
+- Testy **57/57**.
+- Skille **26/26 A** + 2 016 z Skill-Master (opcjonalnie).
 - Lighthouse **100/100/100** (strona i panel).
-- Ostatni sprawdzony przepływ: 3 pola → projekt → bramki startowe → ZIP.
+- Ostatni sprawdzony przepływ: 3 pola → AI (Bolt, 2 s) → landing → bramki 3/3 → ZIP.

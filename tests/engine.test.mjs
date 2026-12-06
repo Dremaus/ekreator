@@ -79,6 +79,25 @@ test('static-web generuje landing z sekcjami, nie formularz CRUD', () => {
   assert.equal(files['src/store.mjs'], undefined);
 });
 
+test('static-web używa treści AI, jeśli jest dostępna', () => {
+  const { answers, plan } = planFor({ profile: 'static-web' });
+  const files = baseFiles(
+    {
+      ...answers,
+      content: {
+        tagline: 'AI TAGLINE',
+        description: 'AI DESCRIPTION z wystarczającą długością opisu.',
+        sections: [{ title: 'Sekcja AI', body: 'Treść sekcji AI.' }],
+        cta: 'AI CTA',
+      },
+    },
+    plan,
+  );
+  assert.match(files['index.html'], /AI TAGLINE/);
+  assert.match(files['index.html'], /Sekcja AI/);
+  assert.match(files['index.html'], /AI CTA/);
+});
+
 test('katalog skilli przechodzi audyt A', () => {
   assert.ok(SKILLS.length >= 20);
   const audit = auditSkills(SKILLS);

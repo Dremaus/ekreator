@@ -10,6 +10,8 @@ echo.
 
 :havepin
 if "%EKREATOR_DATA%"=="" set "EKREATOR_DATA=./data"
+if "%SKILL_MASTER_DIR%"=="" if exist "%~dp0..\Skill-Master\catalog\skills.json" set "SKILL_MASTER_DIR=%~dp0..\Skill-Master"
+if "%NVIDIA_API_KEY%"=="" if exist "%~dp0nvidia.key" for /f "usebackq delims=" %%k in ("%~dp0nvidia.key") do set "NVIDIA_API_KEY=%%k"
 if not exist "%EKREATOR_DATA%\projects\panel-demo\forge.json" (
   node scripts\seed-demo.mjs
   echo.
