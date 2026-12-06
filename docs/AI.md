@@ -79,6 +79,12 @@ $env:EKREATOR_ADMIN_PIN = "246810"
 - Jeśli `SKILL_MASTER_DIR` nie jest ustawiony, AI działa bez skilli, a panel pokazuje
   „Skill-Master niedostępny”.
 
+## Klucz
+
+Klucz przekazany w czacie jest jawny — **unieważnij go** i wygeneruj nowy. Nowy trzymaj
+w pliku poza repo lub w zmiennej środowiskowej. eKreator nie zapisuje klucza w `data/`,
+`forge.json` ani w ledgerze.
+
 ## Prywatność
 
 Włączenie „Wzbogać treść przez AI” wysyła do NVIDIA:
