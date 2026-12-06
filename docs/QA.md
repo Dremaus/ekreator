@@ -13,7 +13,7 @@ Zakres: auth (6), projekty (9), serwer (10), ZIP (4), silnik (6), prosty brief (
 
 ## CI
 
-Run `47621788155`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
+Run `47645924709`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
 `actions/checkout@v7`, `actions/setup-node@v7`). Workflow: `.github/workflows/ci.yml`.
 
 ## Przeglądarka
