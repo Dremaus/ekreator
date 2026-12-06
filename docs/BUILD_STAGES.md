@@ -174,8 +174,9 @@ AI (Ultra 550B) wygenerowało landing w 12–20 s z `brand-voice`, `seo`, `artic
 - `POST /api/projects/:slug/approve`: recenzent i data; eksport zablokowany do zatwierdzenia.
 - UI: 7 pól, pliki, wynik jakości, źródła, rekomendacje, zatwierdzenie.
 
-**Bramki:** 4 testy researchu, 5 uploadów, 4 jakości, 1 serwera; live `dremaus`:
-5 źródeł, 3 skille, Ultra 24 s, **100/100**, eksport zablokowany → zatwierdzony → ZIP.
+**Bramki:** 4 testy researchu, 5 uploadów, 4 jakości, 1 serwera; live `portfolio-dremaus-v3`:
+5 źródeł, 3 skille, Ultra 22,8 s, **100/100**, ciemny hero + indeks + karty, CTA „Napisz”,
+Lighthouse **100/100/100** przez HTTP, eksport zablokowany → zatwierdzony → ZIP.
 
 **Ograniczenie:** research to publiczne strony, nie audyt rynku; uploady bez antywirusa.
 

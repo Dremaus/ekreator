@@ -16,7 +16,6 @@ AI (10), Skill-Master (7), research (4), uploady (5), jakość (4).
 
 Run `47658836317`: **success** na `ubuntu-latest` i `windows-latest` (Node 22,
 `actions/checkout@v7`, `actions/setup-node@v7`). Workflow: `.github/workflows/ci.yml`.
-Po dodaniu jakości/researchu/uploadów CI zostanie uruchomione ponownie.
 
 ## Przeglądarka
 
@@ -27,13 +26,15 @@ Po dodaniu jakości/researchu/uploadów CI zostanie uruchomione ponownie.
 | `/admin` bez sesji | 302 → `/login` z zachowanym `#project/...` |
 | Logowanie PIN | 200, cookie, przejście do `/admin` |
 | Nowy projekt jakościowy | 7 pól + pliki, przycisk „Zbadaj i zbuduj” |
-| Research `dremaus` | 5 publicznych źródeł, 3 wzorce, 3 rekomendacje |
+| Research `portfolio-dremaus-v3` | 5 publicznych źródeł |
 | Skille | `brand-voice`, `seo`, `article-writing` |
-| AI | Ultra 550B, 24,2 s, krytyka 90/100, rewrite |
+| AI | Ultra 550B, 22,8 s, krytyka 75/100, rewrite |
 | Ocena jakości | **100/100**, wszystkie bramki krytyczne |
+| Treść | 3 dokończone sekcje, CTA „Napisz”, brak placeholderów |
+| Lighthouse landing | accessibility 100, best practices 100, SEO 100 (HTTP) |
 | Upload | `logo.png` zapisany w `assets/uploads/`, trafia do ZIP |
 | Eksport przed zatwierdzeniem | 400, „najpierw zatwierdź jakość” |
-| Eksport po zatwierdzeniu | 200, ZIP 51,8 KB |
+| Eksport po zatwierdzeniu | 200, ZIP 55,2 KB |
 | Lighthouse panel | accessibility 100, best practices 100, SEO 100 |
 
 ## Bezpieczeństwo — sprawdzone ręcznie

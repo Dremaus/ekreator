@@ -42,11 +42,13 @@ Zawsze minimum **2 skille** z lokalnego Skill-Master. Dla landingu priorytet maj
 | Porównanie | min. 2 wzorce i 2 rekomendacje | tak |
 | Skille | min. 2 | tak |
 | Sekcje | min. 3 | tak |
+| Sekcje dokończone | każda ≥ 60 znaków i koniec zdania | tak |
+| Brak placeholderów | brak „szkielet”, „uzupełnij”, „wersja 0.1” | tak |
 | Kontakt | prawdziwy e-mail/telefon/URL | tak |
 | Gwarancje | brak „gwarantowany”, „100%”, „najlepszy” | tak |
-| Opis | 80–360 znaków | nie |
+| Opis | 80–420 znaków | nie |
 | Czytelność | średnio ≤ 30 słów/zdanie | nie |
-| CTA | niepuste | nie |
+| CTA | 3–40 znaków, bez e-maila i wielokropka | nie |
 
 Wynik to 0–100. Próg zaliczenia: **80/100 i wszystkie bramki krytyczne**.
 

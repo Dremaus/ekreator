@@ -16,9 +16,9 @@ const CONTENT = {
   tagline: 'Telemetria bez zgadywania',
   description: 'Oficjalna strona Fleet Tech pokazuje telemetrię i monitoring jednostek. Dane są czytane bezpiecznie z pokładu, a załoga widzi stan w jednym miejscu.',
   sections: [
-    { title: 'Telemetria', body: 'Odczyt parametrów jednostki w jednym miejscu.' },
-    { title: 'Monitoring', body: 'Stan urządzeń i alerty bez ręcznego sprawdzania.' },
-    { title: 'Wsparcie', body: 'Załoga wie, gdzie szukać danych i co dalej zrobić.' },
+    { title: 'Telemetria', body: 'Odczyt parametrów jednostki w jednym miejscu, bez ręcznego przepisywania danych.' },
+    { title: 'Monitoring', body: 'Stan urządzeń i alerty są widoczne w jednym panelu, więc zespół szybciej reaguje.' },
+    { title: 'Wsparcie', body: 'Załoga wie, gdzie szukać danych i co zrobić dalej, gdy pojawi się odchylenie.' },
   ],
   cta: 'Zobacz zakres',
 };

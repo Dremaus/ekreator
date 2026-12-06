@@ -251,3 +251,4 @@ Pełna lista: [`docs/DEBT.md`](docs/DEBT.md).
 - Skille **26/26 A** + 2 016 z Skill-Master.
 - Lighthouse **100/100/100** (strona i panel).
 - Ostatni sprawdzony przepływ: brief → research 5 źródeł → 3 skille → Ultra → ocena **100/100** → zatwierdzenie → ZIP.
+- `portfolio-dremaus-v3`: ciemny hero, indeks sekcji, karty zakresu, CTA „Napisz”; Lighthouse **100/100/100** przez HTTP.
