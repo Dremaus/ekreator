@@ -33,6 +33,8 @@ Wszystkie poniższe endpointy wymagają cookie; mutacje dodatkowo `x-csrf-token`
 | GET | `/api/settings` | wersja, katalog danych, sesja, AI |
 | POST | `/api/projects` | `{ answers }` → 201 `{ slug, stages, gates, written }` |
 | POST | `/api/projects/simple` | `{ name, problem, kind, useAi }` → projekt + bramki startowe |
+| POST | `/api/projects/quality` | brief + pliki → research, porównanie, draft, ocena |
+| POST | `/api/projects/:slug/approve` | `{ reviewer }` → zatwierdzenie jakości i eksportu |
 
 ## Projekt
 
@@ -89,6 +91,29 @@ a `ai.used` jest `false` z `reason` (`no_key`, `not_landing`, `invalid_json`, `h
 
 `GET /api/ai/status` zwraca skonfigurowanie, role modeli i dostępność Skill-Master.
 `GET /api/skills/search?q=landing` przeszukuje indeks Skill-Master (maks. 30 wyników).
+
+### Tryb jakości
+
+`POST /api/projects/quality` przyjmuje:
+
+```json
+{
+  "name": "Dremaus",
+  "problem": "Osobista strona inżyniera...",
+  "audience": "małe firmy i zespoły techniczne",
+  "offer": "lokalne aplikacje, automatyzacja, telemetria",
+  "differences": "local-first, bez chmury, bramki jakości",
+  "tone": "techniczny",
+  "contact": "https://github.com/Dremaus",
+  "files": [{ "name": "logo.png", "data": "<base64>" }]
+}
+```
+
+Wymagane: AI, research, Skill-Master. Odpowiedź 201 zawiera `quality` (score, checks, issues),
+`research` (źródła), `comparison` (wzorce, rekomendacje), `skills`, `ai` i `uploads`.
+
+Eksport (`GET /api/projects/:slug/export`) zwraca 400, dopóki `quality.approved` nie jest true.
+`POST /api/projects/:slug/approve` wymaga `reviewer` (min. 3 znaki) i zaliczonej jakości.
 
 ### Kody
 

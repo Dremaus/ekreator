@@ -222,6 +222,26 @@ test('AI bez klucza nie blokuje projektu', async (t) => {
   assert.ok(statusBody.roles.length >= 4);
 });
 
+test('tryb jakości wymaga klucza AI i nie tworzy projektu bez niego', async (t) => {
+  const { base } = await start(t);
+  const { cookie, data } = await login(base);
+  const response = await fetch(`${base}/api/projects/quality`, {
+    method: 'POST',
+    headers: headers(cookie, data.csrf, true),
+    body: JSON.stringify({
+      name: 'Quality Demo',
+      problem: 'Oficjalna strona z telemetrią i monitoringiem jednostek.',
+      audience: 'właściciele jachtów',
+      offer: 'telemetria i monitoring',
+      differences: 'bezpieczny odczyt z pokładu',
+      tone: 'rzeczowy',
+      contact: 'https://github.com/Dremaus',
+    }),
+  });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error.code, 'ai_required');
+});
+
 test('pięć błędnych PIN-ów blokuje kolejne próby (429)', async (t) => {
   const { base } = await start(t);
   for (let index = 0; index < 5; index += 1) await login(base, '000000');

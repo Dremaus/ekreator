@@ -23,6 +23,8 @@ systemem wieloużytkownikowym.
 | Sekrety | PIN i dane tylko po stronie serwera; brak sekretów w repo |
 | AI | klucz tylko w env; wywołanie serwerowe; zgoda checkboxem; brak logowania promptów |
 | Skill-Master | treść skilli jako UNTRUSTED; ścieżki ograniczone do katalogu |
+| Research | tylko HTTP(S), blokada localhost i sieci prywatnych, limity stron | 
+| Uploady | allowlista typów, magic bytes, 5 × 2 MB, płaskie nazwy |
 
 ## Granice zaufania
 

@@ -95,13 +95,13 @@ bramki 3/3 → etap zamknięty → 0 błędów konsoli; Lighthouse panelu 100/10
 
 **Artefakty:**
 
-- 59 testów `node --test`: auth, projekty, serwer, ZIP, silnik, prosty brief.
+- 73 testów `node --test`: auth, projekty, serwer, ZIP, silnik, prosty brief.
 - GitHub Actions: matrix Ubuntu + Windows, Node 22.
 - `Dockerfile` (non-root, health check), `docker-compose.yml` (read-only, tmpfs, wolumen),
   `deploy/Caddyfile`, `docs/DEPLOY.md`.
 - README, SECURITY, API, ADR, DEBT.
 
-**Bramki:** `npm test` lokalnie 59/59; CI na push/PR; health check kontenera.
+**Bramki:** `npm test` lokalnie 73/73; CI na push/PR; health check kontenera.
 
 **Ograniczenie:** CI nie uruchamia testów przeglądarkowych ani Dockera.
 
@@ -161,9 +161,27 @@ AI (Ultra 550B) wygenerowało landing w 12–20 s z `brand-voice`, `seo`, `artic
 
 **Ograniczenie:** AI dotyczy tylko treści landingu. Nie generuje kodu ani nie czyta repozytoriów.
 
+## Etap 9 — Jakość, research i upload
+
+**Cel:** odpowiedź na „nie wypluwać produktów na szybkość”; jakość jako bramka.
+
+**Artefakty:**
+
+- `lib/research.mjs`: DuckDuckGo Lite, 2 zapytania, 5 wyników, czytanie 3 stron, blokada SSRF.
+- `lib/quality.mjs`: 10 bramek, próg 80/100 + bramki krytyczne, krytyka AI.
+- `lib/uploads.mjs`: 5 plików × 2 MB, magic bytes, logo do nagłówka.
+- `POST /api/projects/quality`: research → porównanie → skille → draft → krytyka → rewrite → ocena.
+- `POST /api/projects/:slug/approve`: recenzent i data; eksport zablokowany do zatwierdzenia.
+- UI: 7 pól, pliki, wynik jakości, źródła, rekomendacje, zatwierdzenie.
+
+**Bramki:** 4 testy researchu, 5 uploadów, 4 jakości, 1 serwera; live `dremaus`:
+5 źródeł, 3 skille, Ultra 24 s, **100/100**, eksport zablokowany → zatwierdzony → ZIP.
+
+**Ograniczenie:** research to publiczne strony, nie audyt rynku; uploady bez antywirusa.
+
 ## Stan obecny
 
-- Testy: **59/59**.
+- Testy: **73/73**.
 - Skille: **26/26 A** + 2 016 z Skill-Master (opcjonalnie).
 - Lighthouse: **100/100/100** strona i panel.
 - Przepływ UI sprawdzony na żywym serwerze: 3 pola → projekt → bramki → ZIP.

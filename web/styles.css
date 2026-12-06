@@ -501,6 +501,19 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 .skill-search > label { display: block; font-weight: 650; margin-bottom: 0.3rem; }
 .search-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .search-row input { flex: 1 1 240px; }
+.file-list { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.25rem; font-size: 0.82rem; color: var(--muted); }
+.file-list li { font-family: Consolas, monospace; }
+
+.quality-card { border-color: #c8d4c0; background: #f8fbf4; }
+.quality-checks { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; gap: 0.35rem; }
+.quality-checks li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.4rem; align-items: baseline; font-size: 0.88rem; }
+.quality-checks .hint { grid-column: 2; }
+.quality-ok { color: var(--ok); font-weight: 700; }
+.quality-bad { color: var(--danger); font-weight: 700; }
+.source-list { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.5rem; }
+.source-list li { border-left: 2px solid var(--line); padding-left: 0.6rem; }
+.source-list a { font-weight: 650; }
+.source-list .hint { margin: 0.15rem 0 0; }
 
 .toast {
   position: fixed;

@@ -16,6 +16,9 @@ import { WORKSPACE_VERSION, APP_VERSION } from './lib/version.mjs';
 import { WorkspaceError } from './lib/workspace.mjs';
 import { generateLandingContent, roleCatalog } from './lib/ai.mjs';
 import { loadSkillMaster, searchSkills, selectLandingSkills, catalogSummary } from './lib/skill-master.mjs';
+import { researchBrief, compareResearch, researchMarkdown } from './lib/research.mjs';
+import { validateBrief, evaluateQuality, critiqueContent, qualityMarkdown } from './lib/quality.mjs';
+import { validateUploads, uploadMetadata, pickLogo, uploadsMarkdown } from './lib/uploads.mjs';
 
 const WEB_DIR = fileURLToPath(new URL('./web/', import.meta.url));
 const COOKIE = 'ekreator_session';
@@ -50,6 +53,7 @@ export function buildConfig(env = process.env) {
     dataDir: resolve(env.EKREATOR_DATA ?? 'data'),
     skillMasterDir: env.SKILL_MASTER_DIR ? resolve(env.SKILL_MASTER_DIR) : null,
     nvidiaApiKey: String(env.NVIDIA_API_KEY ?? '').trim(),
+    research: env.EKREATOR_RESEARCH !== 'off',
     pin,
     secureCookie: env.EKREATOR_SECURE_COOKIE === 'true',
     trustProxy: env.EKREATOR_TRUST_PROXY === 'true',
@@ -126,12 +130,12 @@ function parseCookies(header) {
   return cookies;
 }
 
-async function readJson(req) {
+async function readJson(req, limit = BODY_LIMIT) {
   let size = 0;
   const chunks = [];
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > BODY_LIMIT) throw new WorkspaceError('Żądanie przekracza 256 KB.');
+    if (size > limit) throw new WorkspaceError('Żądanie przekracza limit rozmiaru.');
     chunks.push(chunk);
   }
   if (!chunks.length) throw new WorkspaceError('Brak treści żądania.');
@@ -382,6 +386,156 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
           });
         }
 
+        if (req.method === 'POST' && url.pathname === '/api/projects/quality') {
+          if (!auth.csrfValid(token, req.headers['x-csrf-token'])) {
+            return sendJson(res, 403, { error: { code: 'csrf', message: 'Brak lub niepoprawny token CSRF.' } });
+          }
+          if (!sameOrigin(req)) return sendJson(res, 403, { error: { code: 'origin', message: 'Niedozwolone źródło żądania.' } });
+          if (!resolved.nvidiaApiKey) {
+            return sendJson(res, 503, { error: { code: 'ai_required', message: 'Tryb jakości wymaga NVIDIA_API_KEY.' } });
+          }
+          if (!resolved.research) {
+            return sendJson(res, 503, { error: { code: 'research_disabled', message: 'Research jest wyłączony (EKREATOR_RESEARCH=off).' } });
+          }
+          const catalog = getSkillCatalog();
+          if (!catalog) {
+            return sendJson(res, 503, {
+              error: { code: 'skills_required', message: 'Tryb jakości wymaga SKILL_MASTER_DIR z indeksem skilli.' },
+            });
+          }
+
+          const body = await readJson(req, 12 * 1024 * 1024);
+          const brief = {
+            name: String(body.name ?? '').trim(),
+            problem: String(body.problem ?? '').trim(),
+            audience: String(body.audience ?? '').trim(),
+            offer: String(body.offer ?? '').trim(),
+            differences: String(body.differences ?? '').trim(),
+            tone: String(body.tone ?? '').trim(),
+            contact: String(body.contact ?? '').trim(),
+          };
+          const briefCheck = validateBrief(brief);
+          if (!briefCheck.ok) {
+            return sendJson(res, 422, { error: { code: 'invalid_brief', message: 'Uzupełnij brief.', errors: briefCheck.errors } });
+          }
+          const uploadCheck = validateUploads(body.files ?? []);
+          if (!uploadCheck.ok) {
+            return sendJson(res, 422, { error: { code: 'invalid_files', message: 'Popraw pliki.', errors: uploadCheck.errors } });
+          }
+          const uploads = uploadMetadata(uploadCheck.files);
+          const logo = pickLogo(uploads);
+
+          const skills = selectLandingSkills(catalog, `${brief.name}. ${brief.problem} ${brief.offer}`, 3);
+          if (skills.length < 2) {
+            return sendJson(res, 503, { error: { code: 'skills_required', message: 'Nie udało się wybrać skilli do zadania.' } });
+          }
+
+          const research = await researchBrief(brief);
+          if (research.results.length < 3) {
+            return sendJson(res, 502, {
+              error: { code: 'research_insufficient', message: 'Research zwrócił mniej niż 3 publiczne strony. Spróbuj ponownie później.' },
+              research: { queries: research.queries, results: research.results },
+            });
+          }
+
+          const compared = await compareResearch({ brief, research, apiKey: resolved.nvidiaApiKey });
+          if (!compared.ok) {
+            return sendJson(res, 502, { error: { code: 'comparison_failed', message: `Porównanie nie powstało (${compared.reason}).` } });
+          }
+
+          const draft = await generateLandingContent({
+            name: brief.name,
+            problem: brief.problem,
+            kind: 'strona',
+            brief,
+            skills,
+            comparison: compared.comparison,
+            apiKey: resolved.nvidiaApiKey,
+          });
+          if (!draft.ok) {
+            return sendJson(res, 502, { error: { code: 'draft_failed', message: `Draft nie powstał (${draft.reason}).` } });
+          }
+
+          const critique = await critiqueContent({
+            content: draft.content,
+            brief,
+            comparison: compared.comparison,
+            apiKey: resolved.nvidiaApiKey,
+          });
+
+          let content = draft.content;
+          let revised = false;
+          if (critique.ok && (critique.score < 85 || critique.issues.length)) {
+            const rewrite = await generateLandingContent({
+              name: brief.name,
+              problem: brief.problem,
+              kind: 'strona',
+              brief,
+              skills,
+              comparison: compared.comparison,
+              feedback: critique.issues.join('\n'),
+              apiKey: resolved.nvidiaApiKey,
+            });
+            if (rewrite.ok) {
+              content = rewrite.content;
+              revised = true;
+            }
+          }
+
+          const quality = evaluateQuality({ content, brief, research, comparison: compared.comparison, skills });
+          const answers = simpleAnswers({ ...brief, kind: 'strona', content, uploads, logo });
+          const created = store.create(answers.answers);
+          store.addUploads(created.slug, uploadCheck.files);
+          const ai = {
+            used: true,
+            role: draft.role,
+            model: draft.model,
+            latencyMs: draft.latencyMs,
+            critique: critique.ok ? { score: critique.score, issues: critique.issues } : { score: null, issues: [] },
+            revised,
+            skills: skills.map((skill) => ({ id: skill.id, name: skill.name, source: skill.source })),
+          };
+
+          store.writeDocs(created.slug, {
+            'docs/RESEARCH.md': researchMarkdown(research, compared.comparison),
+            'docs/QUALITY.md': qualityMarkdown(quality, brief),
+            'docs/UPLOADS.md': uploadsMarkdown(uploads),
+          });
+          store.setQuality(created.slug, {
+            ...quality,
+            approved: false,
+            reviewer: null,
+            approvedAt: null,
+            research: {
+              provider: research.provider,
+              queries: research.queries,
+              fetchedAt: research.fetchedAt,
+              results: research.results.map((result) => ({ title: result.title, url: result.url, snippet: result.snippet })),
+            },
+            comparison: compared.comparison,
+            skills: ai.skills,
+            ai,
+          });
+
+          const gate = await store.gate(created.slug, 0);
+          if (gate.summary.ok) store.done(created.slug, 0, { note: 'start z trybu jakości' });
+
+          return sendJson(res, 201, {
+            ok: true,
+            slug: created.slug,
+            name: created.plan.name,
+            profile: created.plan.profile,
+            written: created.written,
+            gate: gate.summary,
+            quality,
+            research: { provider: research.provider, queries: research.queries, results: research.results.map((result) => ({ title: result.title, url: result.url, snippet: result.snippet })) },
+            comparison: compared.comparison,
+            skills: ai.skills,
+            ai,
+            uploads,
+          });
+        }
+
         if (req.method === 'POST' && url.pathname === '/api/projects/simple') {
           if (!auth.csrfValid(token, req.headers['x-csrf-token'])) {
             return sendJson(res, 403, { error: { code: 'csrf', message: 'Brak lub niepoprawny token CSRF.' } });
@@ -445,7 +599,7 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
           });
         }
 
-        const match = url.pathname.match(/^\/api\/projects\/([a-z0-9-]+)(?:\/(gate|done|export|archive|verify))?$/);
+        const match = url.pathname.match(/^\/api\/projects\/([a-z0-9-]+)(?:\/(gate|done|export|archive|verify|approve))?$/);
         if (match) {
           const slug = match[1];
           const action = match[2] ?? null;
@@ -502,6 +656,18 @@ export function createEkreatorApp({ config = buildConfig(), now = Date.now } = {
             }
             const state = store.verifyLedger(slug);
             return sendJson(res, 200, state);
+          }
+          if (req.method === 'POST' && action === 'approve') {
+            if (!auth.csrfValid(token, req.headers['x-csrf-token'])) {
+              return sendJson(res, 403, { error: { code: 'csrf', message: 'Brak lub niepoprawny token CSRF.' } });
+            }
+            const body = await readJson(req);
+            const reviewer = String(body.reviewer ?? '').trim();
+            if (reviewer.length < 3) {
+              return sendJson(res, 422, { error: { code: 'reviewer_required', message: 'Podaj imię i nazwisko recenzenta.' } });
+            }
+            const quality = store.approveQuality(slug, reviewer);
+            return sendJson(res, 200, { ok: true, quality });
           }
           return sendJson(res, 404, { error: { code: 'not_found', message: 'Nie ma takiej operacji.' } });
         }

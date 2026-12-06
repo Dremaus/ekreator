@@ -47,36 +47,40 @@ Wejścia:
 - `/admin` — panel administratora (wymaga sesji),
 - `/admin#project/panel-demo` — deep link do projektu; po logowaniu wraca do tego projektu.
 
-## Prosty tryb
+## Tryb jakości (domyślny)
 
-Domyślnie panel prosi o **3 rzeczy**: nazwę, jedno zdanie o tym, co projekt ma robić, i rodzaj
-(strona, aplikacja lokalna, PWA). Jeden przycisk tworzy szkielet, uruchamia bramki startowe
-i pokazuje „Pobierz ZIP”.
+eKreator nie tworzy projektu „na sekundę”. Nowy projekt przechodzi pełny proces:
 
-Pełny brief (20 pytań), etapy, bramki, ledger, skille i ustawienia są pod
-**„Zaawansowane”**. Nie zniknęły — po prostu nie przeszkadzają w codziennym użyciu.
+1. **Brief** — nazwa, problem, odbiorca, oferta, wyróżniki, ton, prawdziwy kontakt.
+2. **Research** — DuckDuckGo Lite i publiczne strony; minimum 3 źródła.
+3. **Porównanie** — wzorce, luki i rekomendacje na podstawie źródeł.
+4. **Skille** — zawsze minimum 2 z Skill-Master.
+5. **Draft** — NVIDIA Nemotron 3 Ultra 550B.
+6. **Krytyka i poprawa** — ocena, lista uwag, rewrite.
+7. **Bramki jakości** — research, porównanie, skille, 3 sekcje, kontakt, brak fałszywych gwarancji, czytelność.
+8. **Zatwierdzenie** — recenzent i data; dopiero wtedy eksport ZIP.
 
-## AI i Skill-Master (opcjonalnie)
+Pliki opcjonalne: logo, PDF, TXT, MD, CSV, JSON — maks. 5 plików po 2 MB. Logo trafia do nagłówka strony.
 
-Checkbox **„Wzbogać treść przez AI”** wysyła brief i maks. 3 skille z
-[Skill-Master](https://github.com/Dremaus/Skill-Master) do NVIDIA NIM. Domyślnie wyłączony.
+## AI, research i Skill-Master
+
+Tryb jakości **zawsze** używa AI, researchu i skilli. Nie ma checkboxa „dodaj AI” — to część procesu.
 
 - role modeli jak w `Edge-llm`: router, main, alt, code, long, vision,
-- najpierw reguły, potem mały klasyfikator,
-- budżet 2 wywołań, brak cichego retry na 401/403/429,
+- research: DuckDuckGo Lite + publiczne strony, bez logowania i bez sieci lokalnej,
+- porównanie i krytyka: szybki model JSON, draft: Ultra 550B,
 - treść skilli w barierkach `UNTRUSTED`,
-- fallback do szablonu, gdy AI zawiedzie.
+- eksport zablokowany do zatwierdzenia jakości.
 
-Szczegóły i pomiary modeli: [`docs/AI.md`](docs/AI.md).
+Szczegóły: [`docs/AI.md`](docs/AI.md) i [`docs/QUALITY.md`](docs/QUALITY.md).
 
 ## Co jest w panelu
 
-- **Pulpit** — liczba projektów i zamkniętych etapów; ostatnie projekty.
-- **Nowy projekt** — 3 pola i jeden przycisk; pełny brief pod „Zaawansowane”.
-- **Projekty** — lista z postępem, eksport ZIP.
-- **Szczegóły** — prosty widok „Projekt gotowy”, ZIP i rozwijane szczegóły techniczne
-  (etapy, bramki, recenzent, weryfikacja ledgera, archiwizacja).
-- **Zaawansowane** — dziennik, 26 skilli z audytem, ustawienia.
+- **Pulpit** — projekty i zamknięte etapy.
+- **Nowy projekt jakościowy** — 7 pól, pliki, research, porównanie, ocena.
+- **Projekty** — lista z postępem i statusem jakości.
+- **Szczegóły** — wynik jakości, źródła researchu, rekomendacje, skille, zatwierdzenie i ZIP.
+- **Zaawansowane** — dziennik, 26 skilli, wyszukiwarka Skill-Master, ustawienia.
 
 ## Silnik
 
@@ -117,6 +121,11 @@ Szczegóły i granice zaufania: [`SECURITY.md`](SECURITY.md).
 | `EKREATOR_SECURE_COOKIE` | `false` | `true` za HTTPS |
 | `EKREATOR_TRUST_PROXY` | `false` | `true` tylko za zaufanym proxy |
 | `EKREATOR_SESSION_HOURS` | `12` | czas sesji 1–72 h |
+| `NVIDIA_API_KEY` | brak | klucz NVIDIA NIM (tylko env) |
+| `NVIDIA_MODEL_MAIN` | `nemotron-3-ultra-550b-a55b` | model draftu |
+| `NVIDIA_MODEL_ALT` | `nemotron-3.5-super-vl-120b-a12b` | zapas |
+| `SKILL_MASTER_DIR` | brak | lokalny klon Skill-Master |
+| `EKREATOR_RESEARCH` | `duckduckgo` | `off` wyłącza research |
 
 Wzór: [`.env.example`](.env.example). Serwer nie wczytuje `.env` automatycznie — ustaw zmienne
 w shellu, Dockerze albo systemd.
@@ -125,21 +134,24 @@ w shellu, Dockerze albo systemd.
 
 ```bash
 npm test
-# 59/59 pass
+# 73/73 pass
 ```
 
 - 4 testy prostego briefu (mapowanie 3 rodzajów, walidacja, plan),
 - 6 testów sesji i PIN-u (blokada, TTL, CSRF),
 - 9 testów projektów (tworzenie, bramki, zamknięcie, recenzent, ZIP, archiwum),
-- 11 testów serwera (CSP, 401/302, CSRF, pełny przepływ, prosty brief, AI fallback, rate limit),
+- 12 testów serwera (CSP, 401/302, CSRF, pełny przepływ, prosty brief, AI fallback, quality gate, rate limit),
 - 4 testy ZIP (CRC32, EOCD, path traversal, `.forge`),
 - 8 testów silnika (plany 6 profili, landing, treść AI, szablony, writer, ledger, skille),
 - 10 testów AI (walidacja, czyszczenie, gwarancje, role, timeout, fallback modeli, budżet),
-- 7 testów Skill-Master (indeks, wyszukiwanie, wybór, priorytet landingowy, barierki, ścieżki).
+- 7 testów Skill-Master (indeks, wyszukiwanie, wybór, priorytet landingowy, barierki, ścieżki),
+- 4 testy researchu (parser, encje, SSRF, markdown),
+- 5 testów uploadów (magic bytes, limity, nazwy, logo, markdown),
+- 4 testy jakości (bramki, research, kontakt, gwarancje).
 
-QA w przeglądarce: logowanie PIN, utworzenie projektu (7 etapów, 19 plików), bramki etapu 0
-(**3/3 pass**), zamknięcie etapu, 0 błędów konsoli. Lighthouse: **100/100/100**
-(accessibility, best practices, SEO) dla strony i panelu.
+QA w przeglądarce: jakościowy projekt `dremaus` — research 5 źródeł, 3 skille, Ultra 24 s,
+ocena **100/100**, upload logo, eksport zablokowany do zatwierdzenia. Lighthouse panelu:
+**100/100/100**.
 
 ## Struktura
 
@@ -150,7 +162,10 @@ lib/
   projects.mjs        magazyn projektów, bramki, ZIP, archiwum
   zip.mjs             minimalny ZIP (store) bez zależności
   interview.mjs       20 pytań i profile
-  simple.mjs          3 pola → pełny brief
+  simple.mjs          brief → pełny model
+  research.mjs        DuckDuckGo Lite + czytanie stron
+  quality.mjs         bramki jakości i krytyka
+  uploads.mjs         walidacja i zapis plików
   planner.mjs         14 etapów, bramki per profil
   templates.mjs       6 profili + moduły etapowe
   gates.mjs           runner bramek
@@ -185,7 +200,9 @@ Mutacje wymagają nagłówka `x-csrf-token`.
 | GET | `/api/questions` | pytania i profile |
 | GET | `/api/projects` | lista + statystyki |
 | POST | `/api/projects` | utwórz z pełnego briefu |
-| POST | `/api/projects/simple` | 3 pola → projekt + bramki (+ AI) |
+| POST | `/api/projects/simple` | szybki szkielet (bez jakości) |
+| POST | `/api/projects/quality` | research + porównanie + skille + ocena |
+| POST | `/api/projects/:slug/approve` | zatwierdzenie jakości przez recenzenta |
 | GET | `/api/projects/:slug` | szczegóły, etapy, bramki |
 | POST | `/api/projects/:slug/gate` | uruchom bramki etapu |
 | POST | `/api/projects/:slug/done` | zamknij etap (recenzent dla manualnych) |
@@ -218,6 +235,10 @@ Instrukcja, TLS, backup, rollback: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - Brak automatycznego E2E/axe w CI; Lighthouse był przebiegiem ręcznym.
 - Trzy profile są beta; PDF/XML nie są generowane przez szablon.
 - ZIP jest store-only i ma limit 4 GB.
+- Research zależy od DuckDuckGo Lite; może być chwilowo ograniczony.
+- Uploady są sprawdzane po typie i magic bytes, ale bez antywirusa.
+- Ocena jakości jest lokalna i deterministyczna; nie jest audytem prawnym ani gwarancją.
+- Eksport projektu jakościowego jest zablokowany do zatwierdzenia przez recenzenta.
 - Brak licencji open-source — repo publiczne do wglądu. Dodaj `LICENSE`, jeśli chcesz
   zezwolić na ponowne użycie.
 
@@ -226,7 +247,7 @@ Pełna lista: [`docs/DEBT.md`](docs/DEBT.md).
 ## Status
 
 - Wersja **0.1.0**, format workspace **v1**.
-- Testy **59/59**.
-- Skille **26/26 A** + 2 016 z Skill-Master (opcjonalnie).
+- Testy **73/73**.
+- Skille **26/26 A** + 2 016 z Skill-Master.
 - Lighthouse **100/100/100** (strona i panel).
-- Ostatni sprawdzony przepływ: 3 pola → AI (Ultra, ~13–20 s) → landing → bramki 3/3 → ZIP.
+- Ostatni sprawdzony przepływ: brief → research 5 źródeł → 3 skille → Ultra → ocena **100/100** → zatwierdzenie → ZIP.

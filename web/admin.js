@@ -421,30 +421,6 @@ function updateSlugPreview() {
   if (node) node.textContent = `data/projects/${slugify(name)}`;
 }
 
-function applyAiAvailability() {
-  const box = $('#simple-ai');
-  const help = $('#simple-ai-help');
-  if (!box || !help) return;
-  const status = state.aiStatus;
-  const kind = $('#simple-kind').value;
-  if (!status?.configured) {
-    box.checked = false;
-    box.disabled = true;
-    help.textContent = 'AI niedostępne: ustaw NVIDIA_API_KEY i zrestartuj serwer.';
-    return;
-  }
-  if (kind !== 'strona') {
-    box.checked = false;
-    box.disabled = true;
-    help.textContent = 'AI dotyczy tylko strony (landing).';
-    return;
-  }
-  box.disabled = false;
-  const main = (status.roles ?? []).find((role) => role.role === 'main');
-  const skills = status.skills?.available ? ` + ${status.skills.count} skilli Skill-Master` : '';
-  help.textContent = `AI gotowe: ${main?.model ?? 'model główny'}${skills}. Brief i wybrane skille zostaną wysłane do NVIDIA. Może potrwać do 60 s.`;
-}
-
 async function searchExternalSkills(event) {
   event.preventDefault();
   const query = $('#skill-query').value.trim();
@@ -510,10 +486,29 @@ function clearErrors() {
   for (const field of $$('[aria-invalid="true"]')) field.removeAttribute('aria-invalid');
 }
 
+function renderSimpleFiles() {
+  const input = $('#simple-files');
+  const list = $('#simple-file-list');
+  if (!input || !list) return;
+  list.replaceChildren();
+  for (const file of [...input.files]) {
+    list.append(el('li', { text: `${file.name} · ${Math.round(file.size / 1024)} KB` }));
+  }
+}
+
 function showSimpleErrors(errors) {
   const box = $('#simple-errors');
   const list = $('#simple-error-list');
-  const fields = { name: 'simple-name', problem: 'simple-problem', kind: 'simple-kind' };
+  const fields = {
+    name: 'simple-name',
+    problem: 'simple-problem',
+    audience: 'simple-audience',
+    offer: 'simple-offer',
+    differences: 'simple-differences',
+    tone: 'simple-tone',
+    contact: 'simple-contact',
+    files: 'simple-files',
+  };
   list.replaceChildren();
   for (const error of errors) {
     const id = fields[error.field];
@@ -527,9 +522,32 @@ function showSimpleErrors(errors) {
 function clearSimpleErrors() {
   $('#simple-errors').hidden = true;
   $('#simple-error-list').replaceChildren();
-  for (const field of ['simple-name', 'simple-problem', 'simple-kind']) {
+  for (const field of ['simple-name', 'simple-problem', 'simple-audience', 'simple-offer', 'simple-differences', 'simple-tone', 'simple-contact', 'simple-files']) {
     document.getElementById(field)?.removeAttribute('aria-invalid');
   }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+    reader.onerror = () => reject(new Error(`Nie mogę odczytać ${file.name}.`));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function readFilesForUpload() {
+  const input = $('#simple-files');
+  const files = input ? [...input.files] : [];
+  if (files.length > 5) throw new Error('Maksymalnie 5 plików.');
+  const allowed = /\.(png|jpe?g|webp|pdf|txt|md|csv|json)$/i;
+  const payload = [];
+  for (const file of files) {
+    if (!allowed.test(file.name)) throw new Error(`Niedozwolony typ: ${file.name}`);
+    if (file.size > 2 * 1024 * 1024) throw new Error(`Plik ${file.name} przekracza 2 MB.`);
+    payload.push({ name: file.name, data: await fileToBase64(file) });
+  }
+  return payload;
 }
 
 async function createSimpleProject(event) {
@@ -540,41 +558,54 @@ async function createSimpleProject(event) {
 
   const name = $('#simple-name').value.trim();
   const problem = $('#simple-problem').value.trim();
-  const kind = $('#simple-kind').value;
+  const audience = $('#simple-audience').value.trim();
+  const offer = $('#simple-offer').value.trim();
+  const differences = $('#simple-differences').value.trim();
+  const tone = $('#simple-tone').value;
+  const contact = $('#simple-contact').value.trim();
+
   const errors = [];
   if (name.length < 2) errors.push({ field: 'name', message: 'Nazwa musi mieć co najmniej 2 znaki.' });
-  if (problem.length < 12) errors.push({ field: 'problem', message: 'Opisz projekt w co najmniej 12 znakach.' });
+  if (problem.length < 20) errors.push({ field: 'problem', message: 'Opis problemu min. 20 znaków.' });
+  if (audience.length < 3) errors.push({ field: 'audience', message: 'Podaj odbiorcę.' });
+  if (offer.length < 10) errors.push({ field: 'offer', message: 'Opisz ofertę min. 10 znaków.' });
+  if (differences.length < 10) errors.push({ field: 'differences', message: 'Podaj wyróżniki min. 10 znaków.' });
+  const contactOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact) || /^https:\/\/[^\s]+$/i.test(contact) || /^\+?[\d\s()-]{9,}$/.test(contact);
+  if (!contactOk || /twojadomena|example\.(com|org)|test@/i.test(contact)) {
+    errors.push({ field: 'contact', message: 'Podaj prawdziwy e-mail, telefon albo https URL.' });
+  }
   if (errors.length) {
     showSimpleErrors(errors);
     return;
   }
 
   button.disabled = true;
-  button.textContent = 'Tworzę…';
+  button.textContent = 'Badam i buduję…';
   try {
-    const data = await api('/api/projects/simple', {
+    const files = await readFilesForUpload();
+    const data = await api('/api/projects/quality', {
       method: 'POST',
-      body: { name, problem, kind, useAi: Boolean($('#simple-ai')?.checked) },
+      body: { name, problem, audience, offer, differences, tone, contact, files },
     });
-    const aiNote = data.ai?.used
-      ? ` AI: ${data.ai.role}/${data.ai.model}${data.ai.skills?.length ? ` + ${data.ai.skills.length} skilli` : ''}.`
-      : data.ai?.reason && data.ai.reason !== 'not_requested'
-        ? ' AI niedostępne — użyto szablonu.'
-        : '';
-    toast(`Gotowe: ${data.name}. Bramki startowe ${data.gate.passed}/${data.gate.total}.${aiNote}`);
+    const quality = data.quality;
+    toast(
+      `Gotowe: ${data.name}. Jakość ${quality.score}/100 (${quality.passed ? 'zaliczona' : 'do poprawy'}) · research ${data.research.results.length} · skille ${data.skills.length}.`,
+      quality.passed ? 'ok' : 'error',
+    );
     $('#simple-form').reset();
+    renderSimpleFiles();
     await refreshProjects();
     openProject(data.slug);
   } catch (error) {
     if (error.status === 422 && error.data?.error?.errors) {
       showSimpleErrors(error.data.error.errors);
-      toast('Popraw nazwę i opis.', 'error');
+      toast('Popraw brief lub pliki.', 'error');
     } else {
       toast(error.message, 'error');
     }
   } finally {
     button.disabled = false;
-    button.textContent = 'Utwórz projekt';
+    button.textContent = 'Zbadaj i zbuduj';
   }
 }
 
@@ -652,7 +683,7 @@ function renderProject(project) {
       el('p', { className: 'hint', text: project.problem }),
     ]),
     el('div', { className: 'detail-actions' }, [
-      el('a', { className: 'btn btn-primary btn-sm', href: `/api/projects/${project.slug}/export`, text: 'Eksport ZIP', download: '' }),
+      exportAction(project),
       el('button', { className: 'btn btn-ghost btn-sm', type: 'button', text: 'Wróć', onclick: () => showView('projects') }),
     ]),
   ]);
@@ -661,7 +692,7 @@ function renderProject(project) {
   const started = project.status.done > 0;
   const summary = el('div', { className: 'card simple-summary' }, [
     el('div', { className: 'card-head' }, [
-      el('h2', { text: started ? 'Projekt gotowy' : 'Projekt utworzony' }),
+      el('h2', { text: project.quality ? (project.quality.approved ? 'Projekt zatwierdzony' : `Jakość ${project.quality.score}/100`) : (started ? 'Projekt gotowy' : 'Projekt utworzony') }),
       el('span', { className: 'badge done', text: `${project.status.done}/${project.status.total} etapów` }),
     ]),
     el('p', {
@@ -674,6 +705,8 @@ function renderProject(project) {
     el('p', { className: 'hint', text: `${project.files} plików · ${project.profileLabel} · utworzony ${formatDate(project.createdAt)}` }),
   ]);
   container.append(summary);
+  const qualityCard = renderQualityCard(project);
+  if (qualityCard) container.append(qualityCard);
 
   const list = el('div', { className: 'stage-list' });
   for (const stage of project.stages) list.append(renderStage(project.slug, stage));
@@ -693,6 +726,97 @@ function renderProject(project) {
   if (heading) {
     heading.setAttribute('tabindex', '-1');
     heading.focus({ preventScroll: true });
+  }
+}
+
+function exportAction(project) {
+  if (project.quality && !project.quality.approved) {
+    return el('span', { className: 'btn btn-ghost btn-sm disabled', 'aria-disabled': 'true', text: 'Eksport po zatwierdzeniu' });
+  }
+  return el('a', { className: 'btn btn-primary btn-sm', href: `/api/projects/${project.slug}/export`, text: 'Eksport ZIP', download: '' });
+}
+
+function renderQualityCard(project) {
+  const quality = project.quality;
+  if (!quality) return null;
+  const checks = el('ul', { className: 'quality-checks' });
+  for (const check of quality.checks ?? []) {
+    checks.append(
+      el('li', {}, [
+        el('span', { className: check.ok ? 'quality-ok' : 'quality-bad', text: check.ok ? 'OK' : 'BŁĄD' }),
+        el('strong', { text: check.label }),
+        el('span', { className: 'hint', text: check.detail }),
+      ]),
+    );
+  }
+
+  const card = el('div', { className: 'card quality-card' }, [
+    el('div', { className: 'card-head' }, [
+      el('h2', { text: `Jakość: ${quality.score}/100` }),
+      el('span', { className: quality.passed ? 'badge done' : 'badge beta', text: quality.passed ? 'zaliczona' : 'do poprawy' }),
+    ]),
+    checks,
+  ]);
+
+  if (quality.issues?.length) {
+    const issues = el('ul', { className: 'risk-list' });
+    for (const issue of quality.issues) issues.append(el('li', { text: issue }));
+    card.append(el('h3', { text: 'Do poprawy' }), issues);
+  }
+
+  if (quality.research) {
+    const research = quality.research;
+    const sources = el('ul', { className: 'source-list' });
+    for (const source of research.results ?? []) {
+      sources.append(
+        el('li', {}, [
+          el('a', { href: source.url, target: '_blank', rel: 'noopener', text: source.title }),
+          el('p', { className: 'hint', text: source.snippet }),
+        ]),
+      );
+    }
+    const details = el('details', { className: 'advanced-box' }, [
+      el('summary', { text: `Research: ${research.results?.length ?? 0} źródeł, ${quality.comparison?.patterns?.length ?? 0} wzorców` }),
+      sources,
+      el('h3', { text: 'Rekomendacje' }),
+      el('ul', {}, (quality.comparison?.recommendations ?? []).map((item) => el('li', { text: item }))),
+      el('h3', { text: 'Skille' }),
+      el('p', { className: 'hint', text: (quality.skills ?? []).map((skill) => skill.id).join(', ') }),
+    ]);
+    card.append(details);
+  }
+
+  if (quality.approved) {
+    card.append(el('p', { className: 'reviewer', text: `Zatwierdzone przez ${quality.reviewer} · ${formatDate(quality.approvedAt)}` }));
+  } else if (quality.passed) {
+    const input = el('input', { type: 'text', placeholder: 'Recenzent: Imię Nazwisko', 'aria-label': 'Recenzent jakości', maxlength: 120 });
+    const button = el('button', { className: 'btn btn-primary btn-sm', type: 'button', text: 'Zatwierdź jakość', onclick: () => approveQuality(project.slug, input, button) });
+    card.append(el('div', { className: 'stage-actions' }, [input, button]));
+  } else {
+    card.append(el('p', { className: 'hint', text: 'Eksport jest zablokowany do czasu poprawy jakości.' }));
+  }
+
+  return card;
+}
+
+async function approveQuality(slug, input, button) {
+  const reviewer = input.value.trim();
+  if (reviewer.length < 3) {
+    toast('Podaj imię i nazwisko recenzenta.', 'error');
+    input.focus();
+    return;
+  }
+  button.disabled = true;
+  button.textContent = 'Zatwierdzam…';
+  try {
+    await api(`/api/projects/${slug}/approve`, { method: 'POST', body: { reviewer } });
+    toast('Jakość zatwierdzona. Eksport odblokowany.');
+    await refreshProjects();
+    await openProject(slug, { updateHash: false });
+  } catch (error) {
+    toast(error.message, 'error');
+    button.disabled = false;
+    button.textContent = 'Zatwierdź jakość';
   }
 }
 
@@ -872,8 +996,8 @@ function bindNavigation() {
     button.addEventListener('click', () => showView(button.dataset.view));
   }
   $('#simple-form').addEventListener('submit', createSimpleProject);
+  $('#simple-files').addEventListener('change', renderSimpleFiles);
   $('#project-form').addEventListener('submit', createProject);
-  $('#simple-kind').addEventListener('change', applyAiAvailability);
   $('#skill-search').addEventListener('submit', searchExternalSkills);
   $('#reset-form').addEventListener('click', () => {
     state.answers = defaults();
@@ -932,7 +1056,6 @@ async function init() {
     state.answers = defaults();
     $('#skills-audit').textContent = `A=${state.audit.counts.A} · ${state.audit.total} skilli`;
     renderQuestions();
-    applyAiAvailability();
     route();
   } catch (error) {
     toast(`Nie udało się wczytać panelu: ${error.message}`, 'error');

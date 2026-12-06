@@ -44,7 +44,9 @@ brief (3 pola)
   → szablon landingu (albo deterministyczny fallback)
 ```
 
-- **Budżet:** 2 wywołania, 60 s na model główny, 30 s na zapasowy, 1000–1400 tokenów wyjścia.
+- **Budżet:** draft: 2 wywołania (main → alt), 60 s na główny, 30 s na zapasowy.
+  Pipeline jakości dokłada research, porównanie (router/Bolt) i krytykę (router/Bolt);
+  rewrite jest tylko przy ocenie < 85 lub uwagach.
 - **Brak cichego retry:** 401/403/429 kończą próbę; 404/400 przełączają model.
 - **Walidacja:** wymagany opis ≥ 20 znaków, maks. 3 sekcje, limity długości.
 - **Czyszczenie:** usuwa HTML, linki i fałszywe gwarancje („gwarantowany”, „100%”, „najlepszy”).

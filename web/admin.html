@@ -86,58 +86,82 @@
         <div id="project-list" class="project-list"><p class="loading">Wczytuję…</p></div>
       </section>
 
-      <section class="view" id="view-new" aria-labelledby="new-title" hidden>
+            <section class="view" id="view-new" aria-labelledby="new-title" hidden>
         <div class="view-head">
           <div>
-            <h1 id="new-title" tabindex="-1">Nowy projekt</h1>
-            <p>Trzy pola. Reszta jest domyślna, a pełny brief schowany niżej.</p>
+            <h1 id="new-title" tabindex="-1">Nowy projekt jakościowy</h1>
+            <p>Research publicznych stron, porównanie, 3 skille, draft, ocena. To nie jest generator na sekundę.</p>
           </div>
         </div>
 
         <form id="simple-form" class="card simple-form" novalidate>
-          <h2>Co budujemy?</h2>
+          <h2>Brief jakościowy</h2>
           <div id="simple-errors" class="error-summary" role="alert" tabindex="-1" hidden>
-            <h2>Popraw projekt</h2>
+            <h2>Popraw brief</h2>
             <ul id="simple-error-list"></ul>
           </div>
 
           <div class="field">
-            <label for="simple-name">Nazwa projektu</label>
-            <p class="help" id="simple-name-help">2–60 znaków. Trafi do README i nazwy katalogu.</p>
+            <label for="simple-name">Nazwa</label>
+            <p class="help" id="simple-name-help">2–60 znaków. Trafi do tytułu strony.</p>
             <input id="simple-name" type="text" maxlength="60" aria-describedby="simple-name-help" required>
           </div>
 
           <div class="field">
-            <label for="simple-problem">Co ma robić?</label>
-            <p class="help" id="simple-problem-help">Jedno zdanie. To wystarczy, żeby powstał szkielet.</p>
+            <label for="simple-problem">Problem, który strona ma rozwiązać</label>
+            <p class="help" id="simple-problem-help">Konkret, nie slogan. Min. 20 znaków.</p>
             <textarea id="simple-problem" rows="3" aria-describedby="simple-problem-help" required></textarea>
           </div>
 
           <div class="field">
-            <label for="simple-kind">Rodzaj</label>
-            <p class="help" id="simple-kind-help">Domyślnie lokalna aplikacja z API i testami.</p>
-            <select id="simple-kind" aria-describedby="simple-kind-help">
-              <option value="usluga">Aplikacja lokalna (back-office)</option>
-              <option value="strona">Strona firmowa / wizytówka</option>
-              <option value="pwa">PWA (instalowalna w przeglądarce)</option>
+            <label for="simple-audience">Dla kogo</label>
+            <p class="help" id="simple-audience-help">Kto ma przeczytać tę stronę i podjąć decyzję?</p>
+            <input id="simple-audience" type="text" maxlength="120" aria-describedby="simple-audience-help" required>
+          </div>
+
+          <div class="field">
+            <label for="simple-offer">Oferta</label>
+            <p class="help" id="simple-offer-help">Co konkretnie oferujesz? Min. 10 znaków.</p>
+            <textarea id="simple-offer" rows="2" aria-describedby="simple-offer-help" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="simple-differences">Wyróżniki</label>
+            <p class="help" id="simple-differences-help">Dlaczego to ma sens bardziej niż alternatywy? Min. 10 znaków.</p>
+            <textarea id="simple-differences" rows="2" aria-describedby="simple-differences-help" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="simple-tone">Ton</label>
+            <p class="help" id="simple-tone-help">Ton wpływa na dobór słów, nie na fakty.</p>
+            <select id="simple-tone" aria-describedby="simple-tone-help">
+              <option value="rzeczowy">rzeczowy</option>
+              <option value="techniczny">techniczny</option>
+              <option value="ciepły">ciepły</option>
+              <option value="ekspercki">ekspercki</option>
             </select>
           </div>
 
           <div class="field">
-            <label class="check" for="simple-ai">
-              <input type="checkbox" id="simple-ai">
-              <span>Wzbogać treść przez AI</span>
-            </label>
-            <p class="help" id="simple-ai-help">Opcjonalnie: brief i wybrane skille zostaną wysłane do NVIDIA.</p>
+            <label for="simple-contact">Prawdziwy kontakt</label>
+            <p class="help" id="simple-contact-help">E-mail, telefon albo https URL. Placeholdery blokują jakość.</p>
+            <input id="simple-contact" type="text" maxlength="160" aria-describedby="simple-contact-help" required>
+          </div>
+
+          <div class="field">
+            <label for="simple-files">Pliki (opcjonalnie)</label>
+            <p class="help" id="simple-files-help">Logo, brief, zrzuty. PNG/JPG/WebP/PDF/TXT/MD/CSV/JSON, max 5 plików, 2 MB każdy.</p>
+            <input id="simple-files" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.md,.csv,.json" aria-describedby="simple-files-help">
+            <ul id="simple-file-list" class="file-list"></ul>
           </div>
 
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit" id="simple-create">Utwórz projekt</button>
+            <button class="btn btn-primary" type="submit" id="simple-create">Zbadaj i zbuduj</button>
           </div>
-          <p class="hint">Po utworzeniu dostaniesz gotowy szkielet, zielone bramki startowe i ZIP.</p>
+          <p class="hint">Proces: research publicznych stron → porównanie → 3 skille → draft → ocena jakości → zatwierdzenie. Może potrwać 1–2 min.</p>
         </form>
 
-        <details class="advanced-box">
+<details class="advanced-box">
           <summary>Zaawansowane: pełny brief (20 pytań)</summary>
 
           <div id="project-errors" class="error-summary" role="alert" tabindex="-1" hidden>
@@ -156,7 +180,7 @@
         </details>
       </section>
 
-      <section class="view" id="view-skills" aria-labelledby="skills-title" hidden>
+<section class="view" id="view-skills" aria-labelledby="skills-title" hidden>
         <div class="view-head">
           <div>
             <h1 id="skills-title" tabindex="-1">Skille</h1>
